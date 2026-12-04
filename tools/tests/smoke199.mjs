@@ -119,8 +119,9 @@ const cache = stores.get(live[0]);
 const held = new Set([...cache._m.keys()].map((k) => k.slice(ORIGIN.length + 1)));
 const missing = graph.filter((f) => !held.has(f));
 ok(missing.length === 0, `install caches every module main.js reaches` + (missing.length ? ' — missing ' + missing.slice(0, 5).join(', ') : ''));
-const shell = ['', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+// The lion icons the manifest and index.html name (the icon-*.png set before them is no longer linked).
+const shell = ['', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/lion-192.png', 'icons/lion-512.png',
+  'icons/lion-maskable-192.png', 'icons/lion-maskable-512.png', 'icons/lion-apple-touch.png'];
 ok(shell.every((f) => held.has(f)), 'install caches the page, the stylesheet, the manifest and its icons');
 ok(fetches.every((f) => f.startsWith(ORIGIN + '/')), 'install fetches nothing from another origin');
 

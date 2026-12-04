@@ -39,6 +39,8 @@ jobs:
           node tools/tests/smoke186.mjs
           node tools/tests/smoke-judaean-coins.mjs
           node tools/tests/offline-cache.mjs
+          node tools/tests/sw-cache-first.mjs
+          node tools/tests/raster-cache.mjs
           node tools/tests/app-install.mjs
       - name: Check peace settlement previews
         run: node tools/tests/peace-crown-preview.mjs

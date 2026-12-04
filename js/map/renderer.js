@@ -16,6 +16,10 @@
 //   bit2 (4)  = pulse the stripes (unrest/revolt)
 //   bits 3..7 = owner class index (0 = none); differing classes draw the 2px country border.
 
+import {
+  openRasterCache, hashBytes, hashParts, encodeRaster, decodeRaster, RASTER_FORMAT,
+} from './raster_cache.js';
+
 // ---- Tunables (aesthetics — tweak freely) -------------------------------------------------
 const CFG = {
   PAPER_ZOOM_LO: 0.55,   // below this zoom the map is full parchment
@@ -541,6 +545,7 @@ function makeStub(MAP_DATA) {
       provinceMap.set(mapping.subarray(0, N + 1));
     },
     setMapRegions() { return false; },
+    provinceRasterInfo() { return { source: 'none', key: '', ms: 0 }; },
     setProvinceTerrains: noop,
     setProvinceColors: noop,
     setMapmodeParams: noop,
@@ -940,6 +945,11 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
   gl.disable(gl.BLEND);
   gl.disable(gl.DITHER); // exact 8-bit ID values must survive the ID pass readback
 
+  // The stored province raster (SPEC §318), read from IndexedDB while the
+  // shaders compile and the land canvas is drawn; awaited just before the
+  // first raster is needed. Null when there is no usable store.
+  const rasterCacheReady = openRasterCache().catch(() => null);
+
   // -- shader compilation --------------------------------------------------
   function compileShader(type, src, label) {
     const sh = gl.createShader(type);
@@ -1092,14 +1102,66 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
   // chapter, and rebuilt again with the atlas's own rings when a chapter
   // without them starts. `extraRegions` are painted AFTER the atlas's
   // countryRegions, in the same painter's order; `land` is the land-mask
-  // bytes, which the despeckle and the seam heal both need. Writes idArray in
+  // bytes, which the despeckle and the seam heal both need (null: drawn from
+  // the land canvas only if the raster must really be built). Writes idArray in
   // place — every reader captured the array, not a copy — and returns whether
   // the pass ran.
+  //
+  // SPEC §318: the finished raster is stored, and a later boot with the same
+  // inputs decodes it instead of running the pass, the readback and the
+  // repairs. `rasterCache` and `landHash` are set just before the first
+  // raster; without them every raster is built.
   const seedCount = Math.min(N, MAX_PROVINCE_SEEDS);
   if (N > MAX_PROVINCE_SEEDS) {
     warnOnce('seed-cap', `province count ${N} exceeds the ${MAX_PROVINCE_SEEDS}-seed renderer cap; extras get no territory`);
   }
+  let rasterCache = null;
+  let landHash = '';
+  let rasterInfo = { source: 'none', key: '', ms: 0 };
+  const clock = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+  // Everything the raster is a function of. The land mask and the seeds go in
+  // as bytes; the rings, the repair tables, the shader and the code of the
+  // functions that build and repair the raster go in as text — so editing any
+  // of them is a new key, with no version number to remember to bump.
+  function provinceRasterKey(regions, seedArr) {
+    if (!rasterCache || !landHash) return '';
+    return hashParts([
+      RASTER_FORMAT, W, H, N, seedCount, landHash, hashBytes(seedArr), regions,
+      FS_ID, CFG.WARP_AMP, CFG.WARP_FREQ, MAP_DATA.warpAnchor || [0, 0], DESPECKLE_MIN,
+      MAP_DATA.contiguousProvinces || [], MAP_DATA.provinceRasterRegions || {},
+      provinces.map((p) => (p && p.name) || ''),
+      [MAP_DATA.LON0, MAP_DATA.LON1, MAP_DATA.LAT0, MAP_DATA.LAT1],
+      String(MAP_DATA.project), String(MAP_DATA.rasterizeCountryRegions || ''),
+      String(despeckleProvinceRaster), String(repairDisconnectedProvinceRaster),
+      String(insideRing), String(buildProvinceRaster),
+    ]);
+  }
+  // RG8 holds an id as (low byte, high byte), which is exactly the memory of a
+  // little-endian Uint16Array, so the stored raster uploads without a copy.
+  const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+  function restoreProvinceRaster(key) {
+    const rec = key ? rasterCache.get(key) : null;
+    if (!rec) return false;
+    if (!decodeRaster(rec, idArray, N)) {
+      rasterCache.drop(key);
+      return false;
+    }
+    let bytes;
+    if (LITTLE_ENDIAN) {
+      bytes = new Uint8Array(idArray.buffer, idArray.byteOffset, idArray.byteLength);
+    } else {
+      bytes = new Uint8Array(W * H * 2);
+      for (let i = 0, n = W * H; i < n; i++) {
+        bytes[i * 2] = idArray[i] & 255;
+        bytes[i * 2 + 1] = (idArray[i] >> 8) & 255;
+      }
+    }
+    gl.bindTexture(gl.TEXTURE_2D, idTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RG, gl.UNSIGNED_BYTE, bytes);
+    return true;
+  }
   function buildProvinceRaster(extraRegions, land) {
+    const t0 = clock();
     const regions = (MAP_DATA.countryRegions || []).concat(extraRegions || []);
     if (regions.length > 255) {
       warnOnce('region-cap', 'more than 255 drawn regions; the R8 paint index cannot hold them — extras ignored');
@@ -1122,6 +1184,21 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       seedArr[i * 4 + 2] = (p && p.weight) || 1.0;
       seedArr[i * 4 + 3] = (p && regionOfCell.get(p.name)) || 0;
     }
+    // The store only ever saves time: any failure here means "build it".
+    let key = '';
+    let restored = false;
+    try {
+      key = provinceRasterKey(regions.slice(0, 255), seedArr);
+      restored = restoreProvinceRaster(key);
+    } catch (e) {
+      warnOnce('raster-cache', 'stored province raster unusable; building it', e);
+    }
+    if (restored) {
+      rasterInfo = { source: 'cache', key, ms: Math.round(clock() - t0) };
+      return true;
+    }
+    if (!land) land = redChannel(buildLandCanvas(MAP_DATA));
+    let storable = false;
     const seedTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, seedTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, Math.max(1, seedCount), 1,
@@ -1164,10 +1241,17 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       // SwiftShader — and it also halves this staging buffer from 35 MB to 18.
       const buf = new Uint8Array(W * H * 2);
       gl.readPixels(0, 0, W, H, gl.RG, gl.UNSIGNED_BYTE, buf);
+      // A readback that failed leaves zeros. Shown once, that is one blank
+      // map; stored (SPEC §318), it would be every later boot's, so only a
+      // clean readback of a raster that holds land is ever stored.
+      const clean = gl.getError() === gl.NO_ERROR && !gl.isContextLost();
+      let landTexels = 0;
       for (let i = 0, n = W * H; i < n; i++) {
         const v = buf[i * 2] + buf[i * 2 + 1] * 256;
         idArray[i] = v > N ? 0 : v;
+        if (idArray[i]) landTexels++;
       }
+      storable = clean && landTexels > 0;
       const despeckled = despeckleProvinceRaster(idArray, MAP_DATA, land);
       const repaired = repairDisconnectedProvinceRaster(idArray, MAP_DATA) + despeckled;
       if (repaired) {
@@ -1190,7 +1274,20 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
     // now, and nothing samples them again (SPEC §232).
     gl.deleteTexture(regionTex); regionTex = null;
     gl.deleteTexture(seedTex);
+    if (ok && storable && key) {
+      try {
+        rasterCache.put(key, encodeRaster(idArray), { W, H, N });
+      } catch (e) { /* the store is an accelerator; the raster stands either way */ }
+    }
+    rasterInfo = { source: ok ? 'built' : 'failed', key, ms: Math.round(clock() - t0) };
     return ok;
+  }
+  // The store is awaited here, after the land canvas: its read overlaps the
+  // canvas work above. The land hash keys every raster this session builds —
+  // the land canvas is drawn from the same data each time.
+  rasterCache = await rasterCacheReady;
+  if (rasterCache) {
+    try { landHash = hashBytes(landBytes); } catch (e) { landHash = ''; }
   }
   let idOk = buildProvinceRaster(null, landBytes);
   // The land bytes are 46 MB at this frame and nothing needs them between
@@ -1462,15 +1559,16 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
     // rebuild is one ID pass plus the readback repairs, the same work boot
     // does. Returns true when idArray was rebuilt; the caller then owes a
     // setProvinceMapping (main.js always follows with one), which re-derives
-    // the border distance field over the new raster.
+    // the border distance field over the new raster. A stored raster for
+    // these rings (SPEC §318) is decoded instead, and then the land canvas is
+    // not drawn at all.
     setMapRegions(regions) {
       const list = Array.isArray(regions) ? regions : [];
       const key = list.map((r) => (r && r.name) + ':' + ((r && r.cells) || []).join(',')
         + ':' + ((r && r.ring) || []).length).join('|');
       if (key === mapRegionsKey) return false;
       try {
-        const land = redChannel(buildLandCanvas(MAP_DATA));
-        idOk = buildProvinceRaster(list, land);
+        idOk = buildProvinceRaster(list, null);
         mapRegionsKey = key;
         distKey = '';
         return true;
@@ -1479,6 +1577,11 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
         return false;
       }
     },
+
+    // Where the current province raster came from (SPEC §318): 'cache' when it
+    // was decoded from the store, 'built' when the ID pass ran, 'failed' when
+    // the pass could not run. `ms` is the time the raster took.
+    provinceRasterInfo() { return { ...rasterInfo }; },
 
     setProvinceTerrains(states) {
       try {
