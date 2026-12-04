@@ -204,7 +204,18 @@ export async function openRasterCache(options = {}) {
     const tx = db.transaction(STORE, 'readonly');
     return request(tx.objectStore(STORE).getAll());
   })().catch(() => null);
-  const records = await withTimeout(loaded, options.timeoutMs || OPEN_TIMEOUT_MS);
+  // The timeout counts only time spent waiting for the store. The renderer
+  // opens it, then compiles shaders and draws the land canvas synchronously
+  // before it waits, and no IndexedDB event can arrive while that runs: a
+  // timer started here would expire on that work, not on the store, and every
+  // boot on a machine slower than the timeout would build its raster and
+  // store nothing. A task queued now runs once that work ends; the clock
+  // starts there. A store that answers first is used at once.
+  const idle = new Promise((resolve) => setTimeout(resolve, 0));
+  const records = await Promise.race([
+    loaded,
+    idle.then(() => withTimeout(loaded, options.timeoutMs || OPEN_TIMEOUT_MS)),
+  ]);
   if (!Array.isArray(records) || !db) {
     // A late open still has to be closed, or it holds the database open.
     loaded.then(() => { if (db) try { db.close(); } catch (e) { /* closed */ } });
@@ -215,16 +226,17 @@ export async function openRasterCache(options = {}) {
     if (rec && typeof rec.key === 'string' && rec.format === RASTER_FORMAT) mem.set(rec.key, rec);
   }
 
-  // Writes are queued so a put and its prune never interleave, and every
-  // failure is swallowed: the store is an accelerator, never a dependency.
-  let chain = Promise.resolve();
+  // Writes are queued so a put and its prune never interleave, and no
+  // failure is thrown: the store is an accelerator, never a dependency. Each
+  // write resolves to whether it reached the disk.
+  let chain = Promise.resolve(true);
   const write = (fn) => {
     chain = chain.then(() => new Promise((resolve) => {
       let tx;
-      try { tx = db.transaction(STORE, 'readwrite'); } catch (e) { resolve(); return; }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-      tx.onabort = () => resolve();
+      try { tx = db.transaction(STORE, 'readwrite'); } catch (e) { resolve(false); return; }
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
       try { fn(tx.objectStore(STORE)); } catch (e) { try { tx.abort(); } catch (e2) { /* done */ } }
     }));
     return chain;
@@ -257,9 +269,10 @@ export async function openRasterCache(options = {}) {
         lengths: encoded.lengths.buffer.slice(encoded.lengths.byteOffset, encoded.lengths.byteOffset + encoded.lengths.byteLength),
       };
       mem.set(key, rec);
-      write((store) => store.put(rec));
+      const written = write((store) => store.put(rec));
       prune();
-      return chain;
+      // Resolves to whether this record reached the disk.
+      return written;
     },
     drop(key) {
       if (!mem.delete(key)) return chain;
