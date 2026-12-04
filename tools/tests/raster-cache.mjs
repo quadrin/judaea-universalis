@@ -24,8 +24,9 @@ const ok = (cond, msg) => {
 function memoryIndexedDB({ failOpen = false, hangOpen = false } = {}) {
   const dbs = new Map();
   const later = (fn) => setTimeout(fn, 0);
-  return {
+  const self = {
     dbs,
+    failWrites: false, // set: every put aborts its transaction (a full disk)
     open(name, version) {
       const req = {};
       later(() => {
@@ -54,7 +55,12 @@ function memoryIndexedDB({ failOpen = false, hangOpen = false } = {}) {
             };
             tx.objectStore = () => ({
               getAll: () => op(() => [...store.rows.values()].map((v) => structuredClone(v))),
-              put: (value) => op(() => { store.rows.set(value[store.keyPath], structuredClone(value)); }),
+              put: (value) => {
+                if (!self.failWrites) return op(() => { store.rows.set(value[store.keyPath], structuredClone(value)); });
+                pending++;
+                later(() => tx.onabort && tx.onabort());
+                return {};
+              },
               delete: (key) => op(() => { store.rows.delete(key); }),
             });
             later(() => { if (pending === 0 && tx.oncomplete) tx.oncomplete(); });
@@ -68,6 +74,7 @@ function memoryIndexedDB({ failOpen = false, hangOpen = false } = {}) {
       return req;
     },
   };
+  return self;
 }
 
 // --------------------------------------------------------------- the codec --
@@ -145,6 +152,30 @@ ok(await openRasterCache({ indexedDB: memoryIndexedDB({ failOpen: true }) }) ===
 const t0 = Date.now();
 ok(await openRasterCache({ indexedDB: memoryIndexedDB({ hangOpen: true }), timeoutMs: 200 }) === null
   && Date.now() - t0 < 2000, 'an open that never answers: no cache, after the timeout');
+// The renderer opens the store, then works synchronously (shaders, the land
+// canvas) before it waits for it. Its events cannot arrive while that runs, so
+// that time must not count against the timeout: here the work takes longer
+// than the timeout, and the store must still be there.
+{
+  const busy = memoryIndexedDB();
+  const seeded = await openRasterCache({ indexedDB: busy, now });
+  seeded.put('k-atlas', encoded, { W, H, N });
+  await seeded.flush();
+  const pending = openRasterCache({ indexedDB: busy, now, timeoutMs: 200 });
+  const until = Date.now() + 400;
+  while (Date.now() < until) { /* the renderer's synchronous work */ }
+  const late = await pending;
+  ok(late !== null && late.get('k-atlas') !== null,
+    'synchronous work longer than the timeout, between open and wait: the store is still used');
+}
+// A put says whether it reached the disk, so the renderer can say so.
+{
+  const disk = memoryIndexedDB();
+  const cache = await openRasterCache({ indexedDB: disk, now });
+  ok(await cache.put('k-ok', encoded, { W, H, N }) === true, 'a put that is written resolves to true');
+  disk.failWrites = true;
+  ok(await cache.put('k-full', encoded, { W, H, N }) === false, 'a put the disk refuses resolves to false, and does not throw');
+}
 const throwing = { open() { throw new Error('SecurityError'); } };
 ok(await openRasterCache({ indexedDB: throwing }) === null, 'an open that throws: no cache, no error');
 

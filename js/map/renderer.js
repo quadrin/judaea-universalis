@@ -545,7 +545,7 @@ function makeStub(MAP_DATA) {
       provinceMap.set(mapping.subarray(0, N + 1));
     },
     setMapRegions() { return false; },
-    provinceRasterInfo() { return { source: 'none', key: '', ms: 0 }; },
+    provinceRasterInfo() { return { source: 'none', key: '', ms: 0, stored: false, why: 'no WebGL2' }; },
     setProvinceTerrains: noop,
     setProvinceColors: noop,
     setMapmodeParams: noop,
@@ -1117,7 +1117,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
   }
   let rasterCache = null;
   let landHash = '';
-  let rasterInfo = { source: 'none', key: '', ms: 0 };
+  let rasterInfo = { source: 'none', key: '', ms: 0, stored: false, why: '' };
   const clock = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
   // Everything the raster is a function of. The land mask and the seeds go in
   // as bytes; the rings, the repair tables, the shader and the code of the
@@ -1194,11 +1194,19 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       warnOnce('raster-cache', 'stored province raster unusable; building it', e);
     }
     if (restored) {
-      rasterInfo = { source: 'cache', key, ms: Math.round(clock() - t0) };
+      rasterInfo = { source: 'cache', key, ms: Math.round(clock() - t0), stored: true, why: '' };
+      console.info(`[map] province map read from storage in ${rasterInfo.ms} ms`);
       return true;
     }
     if (!land) land = redChannel(buildLandCanvas(MAP_DATA));
     let storable = false;
+    // Why a built raster was not stored, for the console line below.
+    let why = !rasterCache ? 'no storage (IndexedDB unavailable or too slow)' : (!key ? 'no key' : '');
+    // GL keeps an error until something reads it. Clear the ones that earlier,
+    // unrelated calls left, so the check after the readback sees only this
+    // pass's own: one stale error would otherwise keep every raster on that
+    // device from being stored.
+    for (let i = 0; i < 16 && gl.getError() !== gl.NO_ERROR; i++) { /* drain */ }
     const seedTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, seedTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, Math.max(1, seedCount), 1,
@@ -1244,7 +1252,10 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       // A readback that failed leaves zeros. Shown once, that is one blank
       // map; stored (SPEC §318), it would be every later boot's, so only a
       // clean readback of a raster that holds land is ever stored.
-      const clean = gl.getError() === gl.NO_ERROR && !gl.isContextLost();
+      const glError = gl.getError();
+      const lost = gl.isContextLost();
+      const clean = glError === gl.NO_ERROR && !lost;
+      if (!clean) why = why || (lost ? 'WebGL context lost' : 'WebGL error ' + glError);
       let landTexels = 0;
       for (let i = 0, n = W * H; i < n; i++) {
         const v = buf[i * 2] + buf[i * 2 + 1] * 256;
@@ -1252,6 +1263,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
         if (idArray[i]) landTexels++;
       }
       storable = clean && landTexels > 0;
+      if (clean && !landTexels) why = why || 'the readback holds no land';
       const despeckled = despeckleProvinceRaster(idArray, MAP_DATA, land);
       const repaired = repairDisconnectedProvinceRaster(idArray, MAP_DATA) + despeckled;
       if (repaired) {
@@ -1274,12 +1286,20 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
     // now, and nothing samples them again (SPEC §232).
     gl.deleteTexture(regionTex); regionTex = null;
     gl.deleteTexture(seedTex);
+    let stored = false;
     if (ok && storable && key) {
       try {
-        rasterCache.put(key, encodeRaster(idArray), { W, H, N });
-      } catch (e) { /* the store is an accelerator; the raster stands either way */ }
+        rasterCache.put(key, encodeRaster(idArray), { W, H, N }).then((done) => {
+          if (!done) console.warn('[map] the province map could not be written to storage (full or refused)');
+        }, () => {});
+        stored = true;
+      } catch (e) { why = 'the store refused it'; /* the raster stands either way */ }
+    } else if (!ok) {
+      why = why || 'the ID pass did not run';
     }
-    rasterInfo = { source: ok ? 'built' : 'failed', key, ms: Math.round(clock() - t0) };
+    rasterInfo = { source: ok ? 'built' : 'failed', key, ms: Math.round(clock() - t0), stored, why: stored ? '' : why };
+    console.info(`[map] province map built in ${rasterInfo.ms} ms`
+      + (stored ? ' and stored' : `; not stored: ${rasterInfo.why || 'unknown'}`));
     return ok;
   }
   // The store is awaited here, after the land canvas: its read overlaps the
@@ -1580,7 +1600,8 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
 
     // Where the current province raster came from (SPEC §318): 'cache' when it
     // was decoded from the store, 'built' when the ID pass ran, 'failed' when
-    // the pass could not run. `ms` is the time the raster took.
+    // the pass could not run. `ms` is the time the raster took; `stored` and
+    // `why` say whether a built raster was stored, and if not, why not.
     provinceRasterInfo() { return { ...rasterInfo }; },
 
     setProvinceTerrains(states) {

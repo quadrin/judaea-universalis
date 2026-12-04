@@ -22498,14 +22498,23 @@ because install fetched everything once more after the page had.
 - **Nothing is trusted that should not be.** Only a raster read back with no
   GL error, from a live context, and holding at least one land texel is
   stored: a failed readback is zeros, and stored it would be every later
-  boot's blank map. A record whose runs do not cover the frame exactly, or
-  that holds an id above the province count, is refused before anything is
-  written, and deleted. The store is read while the shaders compile and the
-  land canvas is drawn, and a boot waits at most 2.5 s for it. With no
+  boot's blank map. GL errors that earlier, unrelated calls left queued are
+  cleared before the pass, so the check sees only the pass's own. A record
+  whose runs do not cover the frame exactly, or that holds an id above the
+  province count, is refused before anything is written, and deleted. The
+  store is read while the shaders compile and the land canvas is drawn, and
+  a boot waits at most 2.5 s for it, counted from the moment that
+  synchronous work ends: no IndexedDB event can arrive while it runs. (The
+  first release counted from the open, so on a machine where that work took
+  over 2.5 s, every boot built its raster and stored nothing.) With no
   IndexedDB, a refused, blocked or hanging open, or any error, the raster is
   built exactly as before.
 - `renderer.provinceRasterInfo()` says where the current raster came from
-  (`cache`, `built`, `failed`) and how long it took.
+  (`cache`, `built`, `failed`), how long it took, and for a built raster
+  whether it was stored and, if not, why. The console says the same in one
+  line on every raster (`[map] province map read from storage in 56 ms`, or
+  `[map] province map built in 37377 ms; not stored: …`), and warns when the
+  disk refuses the write.
 
 ### The worker answers from a snapshot
 
@@ -22566,7 +22575,10 @@ still builds the raster, and the 143 court images still travel inside
   shaped like the real one, that the hashes see a one-byte change, that a
   stored raster survives a reopen, that a corrupt record is refused before
   anything is written, the least-recently-used pruning, and that a missing,
-  refused, throwing or hanging IndexedDB gives "no cache" in bounded time.
+  refused, throwing or hanging IndexedDB gives "no cache" in bounded time,
+  that synchronous work longer than the timeout between the open and the
+  wait does not lose the store, and that a put says whether it reached the
+  disk.
   `sw-cache-first.mjs` runs `sw.js` as the GitHub Pages worker against a fake
   server with ETags and a fake clock: a visit with no request, a check of 304s
   that downloads nothing, the five-minute limit, a deploy that adds a module
