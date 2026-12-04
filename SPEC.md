@@ -22452,3 +22452,134 @@ populations, saved progress, cancellation and frontier gates. Updated `smoke216`
 `smoke41` and `smoke42` cover the civilian/frontier distinction and legacy saves.
 `uitest75` checks direct investment without ideas, live affordability, progress,
 desktop/mobile layout and absence of duplicate targets in Military Colonies.
+
+## §318 — A second visit is fast
+
+Measured before this change, in Chromium on a 4-core 2.3 GHz Xeon with no GPU
+(SwiftShader): the bookmark carousel appeared **41.5 s** after the page was
+opened, and **44.0 s** on every later visit. A CPU profile put 37 of those
+seconds in one function, `buildProvinceRaster`. The ID pass is one fullscreen
+draw over the 7264×6337 frame (46.0M texels) against each of 415 seeds;
+`readPixels` then waits for it (29.6 s on SwiftShader, much less on a real GPU),
+and `repairDisconnectedProvinceRaster`, `despeckleProvinceRaster` and the
+readback loops walk the frame in JavaScript (about 7 s more). The result is
+the same on every visit. The network made it worse: the worker fetched every
+request with `cache: 'reload'`, so each later visit downloaded the whole game
+again (22.9 MB gzipped), and the first visit downloaded it twice (47.3 MB),
+because install fetched everything once more after the page had.
+
+### The province raster is stored
+
+`js/map/raster_cache.js` keeps the finished raster in IndexedDB (database
+`judaea-universalis-map`, apart from the saves' `judaea-universalis`).
+
+- **Key.** A hash of everything the raster is a function of: the land-mask
+  bytes, the seed array (projected position, weight, ring index), the drawn
+  rings, the frame size, the warp constants and anchor, `DESPECKLE_MIN`, the
+  repair tables (`contiguousProvinces`, `provinceRasterRegions`), the province
+  names, the projection bounds, the ID shader's source, and the source text of
+  `buildProvinceRaster`, the two repairs, `insideRing`, `project` and
+  `rasterizeCountryRegions`. Editing any of them is a new key; there is no
+  version number to remember. The land hash is computed once per boot (43 ms
+  for 46 MB in Node).
+- **Format.** The raster as runs: a `Uint16Array` of ids and a `Uint32Array` of
+  lengths. The atlas raster is 143,030 runs, 838 KB, and decodes in tens of
+  milliseconds. Deflate on top would save about 0.6 MB and cost more time
+  than it saves.
+- **A boot with a stored raster** decodes it into `idArray` in place, uploads
+  it to the RG8 ID texture straight from the array's bytes (an RG8 texel is the
+  memory of a little-endian `Uint16Array`), and skips the seed texture, the
+  painted-ring texture, the ID pass, the readback and both repairs. The
+  border distance field and the relief are still computed every boot.
+- **Chapters with drawn borders** (SPEC §271) are stored the same way.
+  `setMapRegions` no longer draws the land canvas before it knows it needs
+  it. The atlas and the Iron Age rings are the only two rasters today; the
+  store keeps the four most recently used.
+- **Nothing is trusted that should not be.** Only a raster read back with no
+  GL error, from a live context, and holding at least one land texel is
+  stored: a failed readback is zeros, and stored it would be every later
+  boot's blank map. A record whose runs do not cover the frame exactly, or
+  that holds an id above the province count, is refused before anything is
+  written, and deleted. The store is read while the shaders compile and the
+  land canvas is drawn, and a boot waits at most 2.5 s for it. With no
+  IndexedDB, a refused, blocked or hanging open, or any error, the raster is
+  built exactly as before.
+- `renderer.provinceRasterInfo()` says where the current raster came from
+  (`cache`, `built`, `failed`) and how long it took.
+
+### The worker answers from a snapshot
+
+`sw.js` is cache-first everywhere except the development hosts (`localhost`,
+`127.0.0.1`, `[::1]`), which keep the network-first behaviour of §288
+unchanged, so an edit is on screen at the next reload.
+
+- **A snapshot** is one complete copy of the game in Cache Storage, with a
+  record (`./__ju-snapshot`) that says it is ready and lists its files. Every
+  snapshot has a name of its own, `ju-v22-cache-first~<time>`, install's
+  included, so a new worker's install never writes into the snapshot the old
+  worker is still serving. A visit is answered from the newest ready snapshot
+  with no network request.
+- **The update check** runs ten seconds after a visit, at most once every five
+  minutes. It sends each file's stored ETag (`If-None-Match`, or
+  `If-Modified-Since` without one) with `cache: 'no-store'`, so the answer is
+  the server's own: 304 when the file did not change. Nothing is downloaded
+  then. A 200 whose bytes match the stored file (a redeploy changes every
+  file's date) is stored again with its new ETag, so the next check is all
+  304s again.
+- **A change becomes a new snapshot**, built beside the old one by walking
+  the module graph again from the new files: a file the old snapshot holds is
+  asked for conditionally and copied across on a 304, so only changed and
+  new files are downloaded. A changed file the check has already downloaded
+  is used as it is, so each is downloaded once. The snapshot is marked ready
+  only when every file has arrived; otherwise it is deleted and the old one
+  stays. The next page opened runs it.
+- **A page keeps the snapshot it was opened with**, so it never mixes a
+  module from one release with its importer from another (which would fail
+  to link). A snapshot no open page uses is deleted at the next check.
+- **A same-origin page outside the game** (a download, a tools page) comes
+  from the network and is not stored. A game file missing from the snapshot
+  is fetched and kept, as before.
+- **Install revalidates through the HTTP cache** (`cache: 'no-cache'`) off
+  the development hosts, so the files the first visit has just downloaded
+  come back as 304s instead of being downloaded a second time.
+- The release name no longer has to change for players to get a new
+  release. Changing it still works: install then fills a fresh snapshot and
+  activate deletes the old release's caches.
+
+### Measured after
+
+On the machine above, against a local server that answers as GitHub Pages
+does (gzip, `max-age=600`, ETag and 304): a later visit showed the start
+screen after 5.7–6.6 s instead of 44.0 s, with no request to the server while
+it booted; the stored atlas raster took 112–160 ms instead of 36–37 s. The
+first visit downloaded the game once, not twice.
+
+Starting an Iron Age chapter after its raster is stored took 6.8 s instead of
+44.2 s (the raster itself 57 ms instead of 36.5 s). The rest of a stored
+boot is mostly the border distance field, the land and decor canvases and
+parsing the modules, and is unchanged. The offline HTML file stores its
+rasters too: its second start took 8.7 s instead of 43.8 s. The first visit
+still builds the raster, and the 143 court images still travel inside
+`flat_generated_assets_*.js` (19 MB of the 23 MB).
+
+- **Regression contract**: `raster-cache.mjs` checks the codec on a raster
+  shaped like the real one, that the hashes see a one-byte change, that a
+  stored raster survives a reopen, that a corrupt record is refused before
+  anything is written, the least-recently-used pruning, and that a missing,
+  refused, throwing or hanging IndexedDB gives "no cache" in bounded time.
+  `sw-cache-first.mjs` runs `sw.js` as the GitHub Pages worker against a fake
+  server with ETags and a fake clock: a visit with no request, a check of 304s
+  that downloads nothing, the five-minute limit, a deploy that adds a module
+  (only the changed and new files downloaded, each once; the open page keeps
+  the old `main.js`, the next one runs the new), an update with a failing file
+  thrown away, a redeploy that changes only ETags, pruning, a page outside the
+  game, a second install under the same release name (a new snapshot; the one
+  being served is not touched), and offline loading. It fails against an
+  always network-first worker, and against one that does not keep a page on
+  its snapshot. `uitest79.mjs` does it in Chromium on a host that is
+  not a development host: the first visit downloads the game once and builds
+  both rasters; after a deploy the second visit sends no request of its own,
+  decodes both rasters byte-identical to the built ones, and gets only the
+  changed file, once, in its background check; the third runs the deployed
+  module. `smoke199.mjs` now looks for the lion icons the shell actually
+  lists.

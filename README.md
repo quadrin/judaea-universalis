@@ -204,7 +204,11 @@ campaign saves.
 
 **Offline.** Open the game once with a connection, and it plays with none
 after that: the first visit saves every file of the game in the browser
-(SPEC §288). On a phone or tablet, *Add to Home Screen* gives it an icon of its
+(SPEC §288). Later visits open from that copy without downloading the game
+again; a new release downloads in the background and runs from the next
+visit. The map's province borders, the slowest part of the first start, are
+kept in the browser too, so later starts take seconds, not most of a minute
+(SPEC §318). On a phone or tablet, *Add to Home Screen* gives it an icon of its
 own. Saves stay on the device. Only the optional cloud and online multiplayer
 need the network.
 
