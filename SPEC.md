@@ -22528,10 +22528,11 @@ unchanged, so an edit is on screen at the next reload.
   304s again.
 - **A change becomes a new snapshot**, built beside the old one by walking
   the module graph again from the new files: a file the old snapshot holds is
-  asked for conditionally and copied across
-  on a 304, so only changed and new files are downloaded. The snapshot is
-  marked ready only when every file has arrived; otherwise it is deleted and
-  the old one stays. The next page opened runs it.
+  asked for conditionally and copied across on a 304, so only changed and
+  new files are downloaded. A changed file the check has already downloaded
+  is used as it is, so each is downloaded once. The snapshot is marked ready
+  only when every file has arrived; otherwise it is deleted and the old one
+  stays. The next page opened runs it.
 - **A page keeps the snapshot it was opened with**, so it never mixes a
   module from one release with its importer from another (which would fail
   to link). A snapshot no open page uses is deleted at the next check.
@@ -22567,17 +22568,18 @@ still builds the raster, and the 143 court images still travel inside
   anything is written, the least-recently-used pruning, and that a missing,
   refused, throwing or hanging IndexedDB gives "no cache" in bounded time.
   `sw-cache-first.mjs` runs `sw.js` as the GitHub Pages worker against a fake
-  server with ETags and a fake clock: a visit with no request, a check of
-  304s that downloads nothing, the five-minute limit, a deploy that adds a
-  module (only the changed and new files downloaded; the open page keeps the
-  old `main.js`, the next one runs the new), an update with a failing file
-  thrown away, a redeploy that changes only ETags, pruning, a page outside
-  the game, a second install under the same release name (a new snapshot;
-  the one being served is not touched), and offline loading. It fails 21
-  checks against an always network-first worker, and 2 against one that does
-  not keep a page on its snapshot. `uitest79.mjs` does it in Chromium on a host that is not a
-  development host: the first visit downloads the game once and builds both
-  rasters; after a deploy the second visit sends no request of its own,
+  server with ETags and a fake clock: a visit with no request, a check of 304s
+  that downloads nothing, the five-minute limit, a deploy that adds a module
+  (only the changed and new files downloaded, each once; the open page keeps
+  the old `main.js`, the next one runs the new), an update with a failing file
+  thrown away, a redeploy that changes only ETags, pruning, a page outside the
+  game, a second install under the same release name (a new snapshot; the one
+  being served is not touched), and offline loading. It fails against an
+  always network-first worker, and against one that does not keep a page on
+  its snapshot. `uitest79.mjs` does it in Chromium on a host that is
+  not a development host: the first visit downloads the game once and builds
+  both rasters; after a deploy the second visit sends no request of its own,
   decodes both rasters byte-identical to the built ones, and gets only the
-  changed file in its background check; the third runs the deployed module.
-  `smoke199.mjs` now looks for the lion icons the shell actually lists.
+  changed file, once, in its background check; the third runs the deployed
+  module. `smoke199.mjs` now looks for the lion icons the shell actually
+  lists.

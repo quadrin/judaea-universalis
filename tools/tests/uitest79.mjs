@@ -158,7 +158,7 @@ try {
   const full = check.filter((e) => e.status === 200);
   ok(plain().length === 0 && check.filter((e) => e.status === 304).length > 240,
     `the check asks with ETags and gets 304s (${check.length} requests, ${plain().length} without an ETag)`);
-  ok(full.length >= 1 && full.every((e) => e.path === '/' + BUS), `only the changed file is downloaded (${full.map((e) => e.path).join(', ')}, ${MB(sum(full))})`);
+  ok(full.length === 1 && full[0].path === '/' + BUS, `only the changed file is downloaded, once (${full.map((e) => e.path).join(', ')}, ${MB(sum(full))})`);
   ok((await snapshots()).filter((s) => s.ready).length === 2, 'the deploy is ready as a second snapshot');
   await startIronAge();
   const r2i = await raster();

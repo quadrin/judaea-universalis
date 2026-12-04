@@ -95,10 +95,11 @@ async function sameBytes(a, b) {
 // of URLs it holds afterwards. `missingOnly` reads a file already in the cache
 // from there instead of the network, so a top-up costs only what is missing.
 // `base` is the snapshot an update is built from: a file it holds is asked
-// for conditionally and copied across when the server answers 304. Never
-// throws: a file that will not come now is fetched again the next time it is
-// asked for.
-async function precacheGame(cache, urls, { missingOnly = false, mode = FETCH_MODE, base = null } = {}) {
+// for conditionally and copied across when the server answers 304. `fetched`
+// holds the new files the update check has already downloaded, used as they
+// are. Never throws: a file that will not come now is fetched again the next
+// time it is asked for.
+async function precacheGame(cache, urls, { missingOnly = false, mode = FETCH_MODE, base = null, fetched = null } = {}) {
   const seen = new Set();
   const held = new Set();
   let queue = urls.map((u) => new URL(u, self.location.href).href);
@@ -110,6 +111,10 @@ async function precacheGame(cache, urls, { missingOnly = false, mode = FETCH_MOD
       try {
         let res = missingOnly ? await cache.match(href) : null;
         const hit = !!res;
+        if (!res && fetched && fetched.has(href)) {
+          res = fetched.get(href);
+          fetched.delete(href);
+        }
         if (!res && base) {
           const old = await base.match(href);
           if (old) {
@@ -227,7 +232,9 @@ async function pool(items, limit, task) {
 // could not be found out (offline, a refused request). A file whose validators
 // changed but whose bytes did not (a redeploy touches every file's date) is
 // stored again with the new validators, so the next check gets a 304 for it.
-async function changedOnServer(live, files) {
+// A changed file's new copy goes into `fetched`, so the update does not
+// download it a second time.
+async function changedOnServer(live, files, fetched) {
   let changed = false, unknown = false;
   await pool(files, PARALLEL, async (href) => {
     if (changed) return;
@@ -238,7 +245,7 @@ async function changedOnServer(live, files) {
       if (fresh.status === 304) return;
       if (!fresh.ok) { unknown = true; return; }
       if (await sameBytes(fresh.clone(), held)) await live.put(href, fresh);
-      else changed = true;
+      else { changed = true; fetched.set(href, fresh); }
     } catch (e) { unknown = true; }
   });
   return changed ? true : (unknown ? null : false);
@@ -259,12 +266,13 @@ function refresh(now = Date.now()) {
     if (now - Math.max(lastCheck, info.checked || 0) < CHECK_EVERY_MS) return;
     lastCheck = now;
     await pruneSnapshots(null);
-    const changed = Array.isArray(info.files) ? await changedOnServer(live, info.files) : true;
+    const fetched = new Map();
+    const changed = Array.isArray(info.files) ? await changedOnServer(live, info.files, fetched) : true;
     if (changed === null) return;
     if (!changed) { await writeMark(live, { ...info, ready: true, checked: now }); return; }
     const name = SNAPSHOT + now;
     const next = await caches.open(name);
-    const result = await precacheGame(next, [...SHELL, ENTRY], { base: live });
+    const result = await precacheGame(next, [...SHELL, ENTRY], { base: live, fetched });
     if (!result.complete) {
       await caches.delete(name);
       return;

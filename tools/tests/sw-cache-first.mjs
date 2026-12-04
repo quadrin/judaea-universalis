@@ -195,8 +195,8 @@ ok(snaps.length === 2 && !!second, `the deploy becomes a second snapshot (${snap
 const mark2 = second && await markOf(second);
 ok(mark2 && mark2.ready && mark2.files.includes(BASE + 'js/zz_deployed.js'), 'it is complete and holds the new module');
 const downloads = visit.check.filter((e) => e.status === 200);
-ok(downloads.length <= 4 && downloads.every((e) => e.path === 'main.js' || e.path === 'js/zz_deployed.js'),
-  `only the changed and new files are downloaded (${downloads.map((e) => e.path).join(', ')})`);
+ok(downloads.map((e) => e.path).sort().join() === 'js/zz_deployed.js,main.js',
+  `only the changed and new files are downloaded, each once (${downloads.map((e) => e.path).join(', ')})`);
 ok(visit.check.filter((e) => e.status === 304).length > 240, 'every unchanged file is copied across on a 304');
 
 visit = await navigate('page-3');
