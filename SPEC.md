@@ -22656,3 +22656,15 @@ Because the raster's storage key holds the source of the code that builds it
   start, never runs backwards, names its steps in order, moves at least five
   times while the map is drawn, and keeps the boot's times; on a second
   visit it shows no build, and the start screen replaces it.
+
+### When a file does not arrive
+
+If one of the game's files is blocked or fails to download, the browser
+does not run `main.js`, and the bar stopped and waited forever. Ad blockers
+did this to players: they blocked `js/ui/branding.js` by its name. That
+module held only the title art's path, so the path now lives in
+`js/ui/startscreen.js`, and no module name says "branding", "ads" or
+similar. The inline script in `index.html` also listens for a script error
+(in the capture phase, on `window`). When one comes before the start screen,
+the bar turns red, stops, and tells the player to allow the site in their
+blocker and reload.

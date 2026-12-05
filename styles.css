@@ -1135,6 +1135,11 @@ button {
   font-variant-numeric: tabular-nums;
   color: var(--gold);
 }
+/* A file did not load, so the game will not start (SPEC §319). */
+#start-screen .loading-failed .loading-title { animation: none; color: var(--text-light); }
+#start-screen .loading-failed .loading-fill { background: var(--red); }
+#start-screen .loading-failed .loading-step { display: block; line-height: 1.5; }
+#start-screen .loading-failed a { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) {
   #start-screen .loading-title { animation: none; opacity: 0.85; }
   #start-screen .loading-fill { transition: none; }
