@@ -22595,3 +22595,64 @@ still builds the raster, and the 143 court images still travel inside
   changed file, once, in its background check; the third runs the deployed
   module. `smoke199.mjs` now looks for the lion icons the shell actually
   lists.
+
+## §319 — A loading bar
+
+Until the start screen appeared, the page said only "Loading the Eastern
+Mediterranean…", for six seconds on a later visit and for forty on a first
+one on a computer with no GPU. It now shows a bar, a percentage and the step
+the boot is on.
+
+### Two parts
+
+- **The files.** The game's code runs only once every one of its files has
+  arrived (`main.js` imports the whole game statically), so a small inline
+  script in `index.html` shows them arriving: a `PerformanceObserver` adds up
+  each file's size as it comes, against the size the last boot measured
+  (42 MB the first time). The offline HTML file keeps the script; its files
+  are inline, so its bar starts when the code runs.
+- **The boot.** `js/ui/boot_progress.js` takes the bar over when `main.js`
+  runs, and the start screen replaces it when the game is ready. The steps:
+  preparing the map (shaders, the land and decor canvases), reading the
+  stored province map or drawing it and then checking it (the repairs),
+  shading the relief, tracing the borders (the distance field), opening the
+  start screen.
+
+### The bar moves by estimated time
+
+Each step has an estimate: the time the last boot measured for it, kept in
+`localStorage` (`ju-boot`), or a default for a computer with no GPU. When a
+step begins it is given the part of the bar still left, in proportion to its
+estimate against those of the steps after it, and a step that ends counts in
+full. So the bar never runs backwards and reaches 100 at the start screen.
+An estimate that changes on the way moves only the steps not begun yet: a
+boot plans to read its map if the last one read or stored it, and to draw it
+otherwise, and re-plans when it finds out. The files' share of the bar is
+also measured, against the steps the next boot will most likely run.
+
+### The province map is drawn in bands
+
+The ID pass was one draw and one 46-million-texel readback, forty seconds on
+SwiftShader with no chance to paint. At boot it is now drawn in 16
+horizontal bands (`gl.scissor`), each read back before the next, and the page
+paints between them, so the bar moves while the map is drawn. The shader
+reads only `gl_FragCoord` and its uniforms, so the bands hold exactly the
+texels of one full-frame draw: the banded atlas raster hashes the same as the
+one-pass raster of the release before. A chapter's own map
+(`setMapRegions`) is still drawn in one band, as before. The first band's
+time sets the estimate for the whole pass. The pauses wait for a frame
+(`requestAnimationFrame` then a task); a hidden tab, which paints nothing and
+throttles timers, only yields a message-channel task.
+
+Because the raster's storage key holds the source of the code that builds it
+(§318), this release builds every player's map once more.
+
+- **Regression contract**: `boot-progress.mjs` checks the planner (never
+  backwards, 100 at the end, a step passed over takes no share, a step with
+  no progress of its own counts once the next begins, 300 random plans) and
+  the tracker (labels, the record kept for the next boot, the files' share
+  of a boot that will read its map, no bar or storage). `uitest80.mjs` reads
+  the bar in Chromium every 300 ms: on a first visit it is there from the
+  start, never runs backwards, names its steps in order, moves at least five
+  times while the map is drawn, and keeps the boot's times; on a second
+  visit it shows no build, and the start screen replaces it.

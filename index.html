@@ -31,9 +31,52 @@
     <div id="event-modal" class="hidden"></div>
     <div id="gameover-modal" class="hidden"></div>
     <div id="tooltip" class="hidden"></div>
-    <div id="start-screen"><div class="loading">Loading the Eastern Mediterranean…</div></div>
+    <div id="start-screen"><div class="loading" id="boot-progress" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="loading-title">Loading the Eastern Mediterranean…</div>
+      <div class="loading-bar"><div class="loading-fill"></div></div>
+      <div class="loading-step"><span class="loading-pct">0%</span><span class="loading-label">Loading the game files</span></div>
+    </div></div>
   </div>
  </div>
+ <script>
+ // The loading bar (SPEC §319), first part: the game's code runs only after
+ // every one of its files has arrived, so this script shows them arriving.
+ // js/ui/boot_progress.js takes the bar over when main.js runs.
+ (function () {
+   var el = document.getElementById('boot-progress');
+   if (!el) return;
+   var fill = el.querySelector('.loading-fill');
+   var pctEl = el.querySelector('.loading-pct');
+   var labelEl = el.querySelector('.loading-label');
+   var shown = 0;
+   function show(p, label) {
+     p = Math.max(shown, Math.min(100, +p || 0));
+     shown = p;
+     fill.style.width = p.toFixed(1) + '%';
+     pctEl.textContent = Math.floor(p) + '%';
+     el.setAttribute('aria-valuenow', String(Math.floor(p)));
+     if (label) labelEl.textContent = label;
+   }
+   var last = {};
+   try { last = JSON.parse(localStorage.getItem('ju-boot') || '{}') || {}; } catch (e) { last = {}; }
+   // The files' share of the bar and their size, as the last boot measured them.
+   var share = last.filesShare > 0 ? Math.min(60, Math.max(5, last.filesShare)) : 25;
+   var expect = last.bytes > 0 ? last.bytes : 42e6;
+   var bytes = 0;
+   function add(list) {
+     for (var i = 0; i < list.length; i++) {
+       var e = list[i];
+       if (e.name.indexOf(location.origin) !== 0) continue;
+       bytes += e.decodedBodySize || e.encodedBodySize || 0;
+     }
+     show(share * Math.min(1, bytes / expect));
+   }
+   try {
+     new PerformanceObserver(function (l) { add(l.getEntries()); }).observe({ type: 'resource', buffered: true });
+   } catch (e) { /* no resource timing: the bar starts when the code runs */ }
+   window.__juBoot = { show: show, share: share, last: last, bytes: function () { return bytes; }, shown: function () { return shown; } };
+ })();
+ </script>
  <script type="module" src="main.js"></script>
 </body></html>
 
