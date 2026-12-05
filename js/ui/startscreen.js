@@ -3,9 +3,14 @@
 import { esc, rgb, rgba, fmtYear } from './format.js';
 import { icon, courtChip as flagChip } from './icons.js';
 import { onAppState, offlineStatus, openInstallPanel } from './install.js';
-import { TITLE_LOGO } from './branding.js';
 import { campaignGuidance } from '../data/campaign_guidance.js';
 import { tagDef } from '../sim/military.js';
+
+// The title art. The offline build embeds it before the game modules load.
+// It once lived in its own module, js/ui/branding.js, but ad blockers block
+// files named "branding", and one blocked import stops the whole game from
+// starting (SPEC §319). So it stays here.
+const TITLE_LOGO = globalThis.__JU_ASSETS__?.titleLogo || 'icons/judaea-universalis-logo.webp';
 
 export function buildStartScreen(root, DEFINES, bookmarks, onPick, continueInfo, saveTools, onMultiplayer, onWiki) {
   if (!root) return;

@@ -49,7 +49,9 @@
    var pctEl = el.querySelector('.loading-pct');
    var labelEl = el.querySelector('.loading-label');
    var shown = 0;
+   var failed = false;
    function show(p, label) {
+     if (failed) return;
      p = Math.max(shown, Math.min(100, +p || 0));
      shown = p;
      fill.style.width = p.toFixed(1) + '%';
@@ -74,6 +76,21 @@
    try {
      new PerformanceObserver(function (l) { add(l.getEntries()); }).observe({ type: 'resource', buffered: true });
    } catch (e) { /* no resource timing: the bar starts when the code runs */ }
+   // If any of the game's files is blocked or fails to download, the browser
+   // does not run main.js at all, and without this the bar would stop and
+   // wait forever. An ad blocker that blocks one file by its name is the
+   // usual cause. Errors from scripts reach window only in the capture phase.
+   window.addEventListener('error', function (e) {
+     var t = e.target;
+     if (!t || t.tagName !== 'SCRIPT' || !el.isConnected) return;
+     failed = true;
+     el.classList.add('loading-failed');
+     el.querySelector('.loading-title').textContent = 'The game could not load';
+     pctEl.textContent = '';
+     labelEl.innerHTML = 'One of its files was blocked or did not arrive. If you use an ad '
+       + 'blocker or privacy extension, allow this site in it, then '
+       + '<a href="" onclick="location.reload(); return false;">reload the page</a>.';
+   }, true);
    window.__juBoot = { show: show, share: share, last: last, bytes: function () { return bytes; }, shown: function () { return shown; } };
  })();
  </script>
