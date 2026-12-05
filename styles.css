@@ -1097,13 +1097,48 @@ button {
 
 #start-screen .loading {
   margin: auto;
+  width: min(540px, 86vw);
+  text-align: center;
+  color: var(--text-dim);
+}
+#start-screen .loading-title {
   font-variant: small-caps;
   letter-spacing: 0.2em;
   font-size: 19px;
-  color: var(--text-dim);
   animation: loading-pulse 1.6s ease-in-out infinite;
 }
 @keyframes loading-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+/* The loading bar (SPEC §319): the share of the boot done, by estimated time. */
+#start-screen .loading-bar {
+  height: 4px;
+  margin: 16px 0 10px;
+  border-radius: 2px;
+  background: rgba(201, 162, 39, 0.14);
+  overflow: hidden;
+}
+#start-screen .loading-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright));
+  transition: width 0.25s linear;
+}
+#start-screen .loading-step {
+  display: flex;
+  justify-content: center;
+  gap: 0.6em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+#start-screen .loading-pct {
+  min-width: 3.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+@media (prefers-reduced-motion: reduce) {
+  #start-screen .loading-title { animation: none; opacity: 0.85; }
+  #start-screen .loading-fill { transition: none; }
+}
 
 .ss-inner {
   margin: 0 auto;

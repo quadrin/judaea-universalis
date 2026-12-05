@@ -1,6 +1,7 @@
 // Judaea Universalis — boot & frame loop. This file is the authoritative consumer of
 // every cross-module API (see SPEC.md §10). Modules must load unmodified under it.
 import { initAppSupport } from './js/ui/install.js';
+import { createBootProgress } from './js/ui/boot_progress.js';
 import { DEFINES } from './js/data/defines.js';
 import { MAP_DATA, validateMapData } from './js/data/map_data.js';
 import { buildProvinceMapping, mapProfileKey } from './js/data/map_profile.js';
@@ -36,6 +37,10 @@ import {
 } from './js/core/shelf.js';
 
 async function boot() {
+  // The loading bar (SPEC §319): the files are in; the boot's own steps follow.
+  const progress = createBootProgress();
+  progress.step('setup');
+  await progress.paint();
   const issues = validateMapData();
   if (issues.length) console.warn('[map-data] validation issues:', issues);
 
@@ -44,9 +49,13 @@ async function boot() {
   const labelsEl = document.getElementById('labels-layer');
   const container = document.getElementById('map-container');
 
-  const renderer = await initRenderer(canvas, MAP_DATA, DEFINES);
+  const renderer = await initRenderer(canvas, MAP_DATA, DEFINES, { progress });
+  progress.step('borders');
+  await progress.paint();
   let provinceMap = buildProvinceMapping(MAP_DATA, null);
   renderer.setProvinceMapping(provinceMap);
+  progress.step('ui');
+  await progress.paint();
   // geom starts EMPTY and is filled by the first applyMapProfile, which every
   // path into a campaign runs before anything reads it (startGame calls it on
   // its first line). It used to be computed here as well, and that pass was
@@ -921,6 +930,7 @@ async function boot() {
       + (DEFINES.MONTH_NAMES[saved.game.date.m - 1] || saved.game.date.m) + ' ' + fmtYr(saved.game.date.y),
     onContinue: () => startGame(saved.game, saved.entry),
   } : null, saveTools, () => lobby.open());
+  progress.finish();
   // A load asked for from inside a running campaign: the reload lands here and
   // goes straight into the world, past the title screen it just drew.
   if (resumed) loadIntoGame(resumed);

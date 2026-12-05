@@ -880,7 +880,15 @@ export function repairDisconnectedProvinceRaster(idArray, MAP_DATA) {
 
 // ---- entry --------------------------------------------------------------------------------
 
-export async function initRenderer(canvas, MAP_DATA, DEFINES) {
+export async function initRenderer(canvas, MAP_DATA, DEFINES, options = {}) {
+  // The loading bar (SPEC §319): told where the boot is, and given time to
+  // paint between the long steps. Null: no bar, and no extra pauses.
+  const progress = options.progress || null;
+  const showing = async (fraction) => {
+    if (!progress) return;
+    progress.part(fraction);
+    await progress.paint();
+  };
   const W = MAP_DATA.MAP_W | 0;
   const H = MAP_DATA.MAP_H | 0;
   const provinces = MAP_DATA.provinces || [];
@@ -981,6 +989,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
   const heightProg = makeProgram(VS_FULLSCREEN, FS_HEIGHT, 'height-pass');
   const mainProg = makeProgram(VS_FULLSCREEN, FS_MAIN, 'main-pass');
   if (!mainProg) showErrorDiv(canvas, 'Map shader failed to compile — see the console for the info log.');
+  await showing(0.35);
 
   // -- fullscreen triangle -------------------------------------------------
   const vao = gl.createVertexArray();
@@ -1050,6 +1059,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
   // onto foreign coasts).
   let landBytes = redChannel(buildLandCanvas(MAP_DATA));
   const landTex = byteTexture(landBytes, W, H, true);
+  await showing(0.75);
   const decorTex = canvasTexture(buildDecorCanvas(MAP_DATA), true);
   const idTex = targetTexture(gl.NEAREST, gl.RG8, gl.RG); // NEAREST, no mips — texelFetch in the main pass
   // The relief plane at half the frame, sixteen bits a texel (SPEC §262). R8
@@ -1133,7 +1143,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       [MAP_DATA.LON0, MAP_DATA.LON1, MAP_DATA.LAT0, MAP_DATA.LAT1],
       String(MAP_DATA.project), String(MAP_DATA.rasterizeCountryRegions || ''),
       String(despeckleProvinceRaster), String(repairDisconnectedProvinceRaster),
-      String(insideRing), String(buildProvinceRaster),
+      String(insideRing), String(provinceRasterJob),
     ]);
   }
   // RG8 holds an id as (low byte, high byte), which is exactly the memory of a
@@ -1160,7 +1170,11 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RG, gl.UNSIGNED_BYTE, bytes);
     return true;
   }
-  function buildProvinceRaster(extraRegions, land) {
+  // The work is a generator (SPEC §319): it yields between the bands of the ID
+  // pass and before the repairs, so the boot can show its progress and paint.
+  // buildProvinceRaster runs it straight through, in one band, as it always
+  // ran; the boot runs it in ID_STRIPS bands with pauses (see below).
+  function* provinceRasterJob(extraRegions, land, strips) {
     const t0 = clock();
     const regions = (MAP_DATA.countryRegions || []).concat(extraRegions || []);
     if (regions.length > 255) {
@@ -1198,6 +1212,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       console.info(`[map] province map read from storage in ${rasterInfo.ms} ms`);
       return true;
     }
+    yield { step: 'map-pass', part: 0 };
     if (!land) land = redChannel(buildLandCanvas(MAP_DATA));
     let storable = false;
     // Why a built raster was not stored, for the console line below.
@@ -1223,7 +1238,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(1));
     }
     setTexParams(gl.NEAREST, false);
-    const ok = runPass(idProg, idTex, 'id-pass', (prog) => {
+    const idSetup = (prog) => {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, landTex);
       gl.uniform1i(gl.getUniformLocation(prog, 'uLand'), 0);
@@ -1240,15 +1255,29 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       gl.uniform1f(gl.getUniformLocation(prog, 'uWarpFreq'), CFG.WARP_FREQ);
       const anchor = (MAP_DATA.warpAnchor || [0, 0]);
       gl.uniform2f(gl.getUniformLocation(prog, 'uWarpAnchor'), anchor[0], anchor[1]);
-    });
+    };
+    // Buffer row 0 comes back as framebuffer row 0 == texel row v=0 == mapY 0 == NORTH
+    // (see the orientation contract at the top) — so this is a straight copy, no flip.
+    // Two bytes a texel, matching the RG8 target (SPEC §158). Reading an RG8
+    // framebuffer as RGBA is GL_INVALID_OPERATION — measured, 1282 on
+    // SwiftShader — and it also halves this staging buffer from 35 MB to 18.
+    const buf = new Uint8Array(W * H * 2);
+    // SPEC §319: the pass is drawn in `strips` horizontal bands, each read back
+    // before the next is drawn, so a page showing its progress can paint in
+    // between. The shader reads only gl_FragCoord and its uniforms, so a band
+    // holds exactly the texels one full-frame draw gives it.
+    const rows = Math.ceil(H / Math.max(1, strips || 1));
+    let ok = true;
+    for (let y0 = 0; y0 < H && ok; y0 += rows) {
+      const h = Math.min(rows, H - y0);
+      const banded = h < H;
+      if (banded) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, W, h); }
+      ok = runPass(idProg, idTex, 'id-pass', idSetup);
+      if (ok) gl.readPixels(0, y0, W, h, gl.RG, gl.UNSIGNED_BYTE, buf.subarray(y0 * W * 2, (y0 + h) * W * 2));
+      if (banded) gl.disable(gl.SCISSOR_TEST);
+      if (ok && y0 + h < H) yield { step: 'map-pass', part: (y0 + h) / H };
+    }
     if (ok) {
-      // Buffer row 0 comes back as framebuffer row 0 == texel row v=0 == mapY 0 == NORTH
-      // (see the orientation contract at the top) — so this is a straight copy, no flip.
-      // Two bytes a texel, matching the RG8 target (SPEC §158). Reading an RG8
-      // framebuffer as RGBA is GL_INVALID_OPERATION — measured, 1282 on
-      // SwiftShader — and it also halves this staging buffer from 35 MB to 18.
-      const buf = new Uint8Array(W * H * 2);
-      gl.readPixels(0, 0, W, H, gl.RG, gl.UNSIGNED_BYTE, buf);
       // A readback that failed leaves zeros. Shown once, that is one blank
       // map; stored (SPEC §318), it would be every later boot's, so only a
       // clean readback of a raster that holds land is ever stored.
@@ -1264,6 +1293,7 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       }
       storable = clean && landTexels > 0;
       if (clean && !landTexels) why = why || 'the readback holds no land';
+      yield { step: 'map-repair', part: 0 };
       const despeckled = despeckleProvinceRaster(idArray, MAP_DATA, land);
       const repaired = repairDisconnectedProvinceRaster(idArray, MAP_DATA) + despeckled;
       if (repaired) {
@@ -1302,6 +1332,41 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
       + (stored ? ' and stored' : `; not stored: ${rasterInfo.why || 'unknown'}`));
     return ok;
   }
+  function buildProvinceRaster(extraRegions, land) {
+    const job = provinceRasterJob(extraRegions, land, 1);
+    let r = job.next();
+    while (!r.done) r = job.next();
+    return r.value;
+  }
+  // The boot's raster: the same job in bands, the bar moved and painted between
+  // them. The first band also sets the estimate for the whole pass.
+  const ID_STRIPS = 16;
+  async function buildProvinceRasterShown(extraRegions, land) {
+    const job = provinceRasterJob(extraRegions, land, ID_STRIPS);
+    let passStart = 0;
+    let r = job.next();
+    while (!r.done) {
+      const { step, part } = r.value;
+      if (step === 'map-pass' && part === 0) {
+        progress.map('built');
+        passStart = clock();
+      } else if (step === 'map-pass' && passStart && part > 0 && part < 2 / ID_STRIPS) {
+        progress.estimate('map-pass', (clock() - passStart) / part);
+      }
+      progress.step(step);
+      progress.part(part);
+      await progress.paint();
+      r = job.next();
+    }
+    if (rasterInfo.source === 'cache') {
+      progress.map('read');
+      progress.step('map-read');
+      progress.part(1);
+    } else if (rasterInfo.stored) {
+      progress.map('stored');
+    }
+    return r.value;
+  }
   // The store is awaited here, after the land canvas: its read overlaps the
   // canvas work above. The land hash keys every raster this session builds —
   // the land canvas is drawn from the same data each time.
@@ -1309,7 +1374,11 @@ export async function initRenderer(canvas, MAP_DATA, DEFINES) {
   if (rasterCache) {
     try { landHash = hashBytes(landBytes); } catch (e) { landHash = ''; }
   }
-  let idOk = buildProvinceRaster(null, landBytes);
+  let idOk = progress ? await buildProvinceRasterShown(null, landBytes) : buildProvinceRaster(null, landBytes);
+  if (progress) {
+    progress.step('relief');
+    await progress.paint();
+  }
   // The land bytes are 46 MB at this frame and nothing needs them between
   // rasters: released here, and rebuilt from the land canvas when a chapter
   // with drawn borders asks for a new raster (setMapRegions below).
