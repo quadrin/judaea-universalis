@@ -10,7 +10,7 @@
 // effects — and the score hands over to composed songs (js/data/songs.js)
 // between stretches of the open score.
 import { getSetting, onSettingChange, VOLUME_LIMITS } from './settings.js';
-import { SONGS, songCatalogue, songAgeOf, warVersionOf, isWarSong } from '../data/songs.js';
+import { ALL_SONGS, songCatalogue, songAgeOf, warVersionOf, isWarSong } from '../data/songs.js';
 import { buildTimeline, createSongVoices } from './song_engine.js';
 
 export function initSound(bus, getGame) {
@@ -736,23 +736,60 @@ export function initSound(bus, getGame) {
     const atWar = mus.mood !== 'peace';
     const dress = (x) => (atWar ? warVersionOf(x) : x);
     if (choice !== 'auto' && choice !== 'shuffle') {
-      const one = SONGS.find((x) => x.id === choice);
+      const one = ALL_SONGS.find((x) => x.id === choice);
       if (one) return dress(one);
     }
-    let pool = choice === 'shuffle' ? SONGS.slice()
-      : SONGS.filter((x) => x.ages.includes(songAge) && (atWar || x.moods.includes('peace')));
+    let pool = choice === 'shuffle' ? ALL_SONGS.slice()
+      : ALL_SONGS.filter((x) => x.ages.includes(songAge)
+        && (!x.bookmarks || x.bookmarks.includes(mus.campaign?.bookmarkId))
+        && (x.recording ? x.moods.includes(mus.mood) : atWar || x.moods.includes('peace')));
     if (!pool.length) return null;
     const fresh = pool.filter((x) => !mus.recent.includes(x.id));
     if (fresh.length) pool = fresh;
     return dress(pool[(Math.random() * pool.length) | 0]);
   }
 
+  const recordings = new Map();
+  async function loadRecording(path) {
+    const embedded = globalThis.__JU_ASSETS__?.[path];
+    let bytes;
+    if (embedded) {
+      const data = atob(embedded.slice(embedded.indexOf(',') + 1));
+      bytes = Uint8Array.from(data, ch => ch.charCodeAt(0)).buffer;
+    } else {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error('Recording HTTP ' + res.status);
+      bytes = await res.arrayBuffer();
+    }
+    return ac.decodeAudioData(bytes);
+  }
+
+  async function startRecording(cur, at) {
+    const path = cur.def.recording;
+    try {
+      if (!recordings.has(path)) recordings.set(path, loadRecording(path));
+      const buffer = await recordings.get(path);
+      if (mus.song !== cur) return;
+      const source = ac.createBufferSource();
+      source.buffer = buffer;
+      source.connect(cur.bus);
+      cur.start = Math.max(at, ac.currentTime);
+      cur.end = cur.start + buffer.duration;
+      cur.source = source;
+      source.start(cur.start);
+    } catch (e) {
+      recordings.delete(path);
+      warnOnce(path, e);
+      if (mus.song === cur) cur.end = ac.currentTime;
+    }
+  }
+
   // Begin `def` at ac time `at`. `fromBeat`: start at that beat of its form
   // (the war band taking up a tune where the song had got to), with the
   // harmony already sounding at that beat taken up too.
   function startSong(def, at, fromBeat) {
-    const tl = buildTimeline(def);
-    const spb = 60 / def.bpm;
+    const tl = def.recording ? { events: [], beats: 0, duration: def.duration } : buildTimeline(def);
+    const spb = def.bpm ? 60 / def.bpm : 0;
     const skip = fromBeat > 0 ? fromBeat * spb : 0;
     const songBus = ac.createGain();
     songBus.gain.value = SONG_LVL;
@@ -770,10 +807,11 @@ export function initSound(bus, getGame) {
       def, events: tl.events, idx, start: at - skip, end: at - skip + tl.duration, bus: songBus,
       beats: tl.beats, spb, from: fromBeat || 0, play, cut: null, noTurn: false,
     };
+    if (def.recording) startRecording(mus.song, at);
     const base = def.base || def.id;
     mus.recent = mus.recent.filter((x) => x !== base);
     mus.recent.push(base);
-    while (mus.recent.length > Math.min(3, SONGS.length - 1)) mus.recent.shift();
+    while (mus.recent.length > Math.min(3, ALL_SONGS.length - 1)) mus.recent.shift();
   }
 
   // A song's bus goes quiet from `at` (its last notes released, not cut),
@@ -782,6 +820,7 @@ export function initSound(bus, getGame) {
     try {
       cur.bus.gain.cancelScheduledValues(at);
       cur.bus.gain.setTargetAtTime(0, at, tc);
+      if (cur.source) cur.source.stop(at + tc * 8);
       const ms = Math.max(0, at - ac.currentTime) * 1000 + tc * 8000;
       setTimeout(() => { try { cur.bus.disconnect(); } catch (e) { /* gone */ } }, ms);
     } catch (e) { warnOnce('song-end', e); }

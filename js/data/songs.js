@@ -475,9 +475,20 @@ export function peaceVersionOf(song) {
   return SONGS.find((x) => x.id === song.base) || song;
 }
 
+// Recorded performances use the music bus and the same settings catalogue.
+export const RECORDINGS = [
+  { id: 'ornaverunt', title: 'Ornaverunt faciem templi', blurb: 'Vizzana’s temple duet for flute and kinnor, with oud accompaniment.',
+    ages: ['temple'], bookmarks: ['167bce', '67bce'], moods: ['peace'],
+    recording: 'audio/ornaverunt.mp3', duration: 49.87 },
+  { id: 'mi-ymalel', title: 'Mi Y’malel', blurb: 'A shofar call opens this Hanukkah melody for reeds, flute, oud and hand drums.',
+    ages: ['temple'], bookmarks: ['167bce', '67bce'], moods: ['war', 'battle'],
+    recording: 'audio/mi-ymalel.mp3', duration: 61.86 },
+];
+export const ALL_SONGS = [...SONGS, ...RECORDINGS];
+
 // The catalogue as the settings window lists it.
 export function songCatalogue() {
-  return SONGS.map((s) => ({
+  return ALL_SONGS.map((s) => ({
     id: s.id, title: s.title, blurb: s.blurb,
     age: SONG_AGES[s.ages[0]], ages: s.ages.slice(), moods: s.moods.slice(),
     warTitle: s.war ? warVersionOf(s).title : '',

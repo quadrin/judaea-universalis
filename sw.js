@@ -50,6 +50,7 @@ const FETCH_MODE = DEV ? 'reload' : 'no-cache';
 // Files no import statement names.
 const SHELL = [
   './', './index.html', './styles.css', './main.js', './manifest.webmanifest',
+  './audio/ornaverunt.mp3', './audio/mi-ymalel.mp3',
   './icons/lion-apple-touch.png', './icons/lion-192.png', './icons/lion-512.png',
   './icons/lion-maskable-192.png', './icons/lion-maskable-512.png',
   './icons/judaea-universalis-logo.webp', './icons/lion-16.png', './icons/lion-32.png', './icons/lion.ico',
