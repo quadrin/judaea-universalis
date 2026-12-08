@@ -26,7 +26,7 @@ globalThis.localStorage = {
   setItem: (k, v) => { mem.set(k, String(v)); },
 };
 
-const { SONGS, SONG_AGES, songAgeOf, songCatalogue, warVersionOf, isWarSong, peaceVersionOf, MODES } = await import(R + '/js/data/songs.js');
+const { SONGS, RECORDINGS, SONG_AGES, songAgeOf, songCatalogue, warVersionOf, isWarSong, peaceVersionOf, MODES } = await import(R + '/js/data/songs.js');
 const eng = await import(R + '/js/ui/song_engine.js');
 const st = await import(R + '/js/ui/settings.js');
 const { ERAS } = await import(R + '/js/data/compendium.js');
@@ -84,7 +84,7 @@ for (const age of Object.keys(SONG_AGES)) {
   }
 }
 const cat = songCatalogue();
-ok(cat.length === SONGS.length && cat.every((c) => c.title && c.age && Object.values(SONG_AGES).includes(c.age)),
+ok(cat.length === SONGS.length + RECORDINGS.length && cat.every((c) => c.title && c.age && Object.values(SONG_AGES).includes(c.age)),
   'the catalogue names every song and its age');
 
 console.log('== the war versions (SPEC §295) ==');

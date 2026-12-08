@@ -30,7 +30,7 @@ README = '''Judaea Universalis — offline single-player
 2. Open Judaea-Universalis-Offline.html in a current Chrome or Edge browser.
 3. Choose a chapter and nation, then play. Wi-Fi and a local server are unnecessary.
 
-All game code, maps, artwork and synthesized sound live inside the HTML.
+All game code, maps, artwork and music live inside the HTML.
 Cloud saves and multiplayer are disabled. External source links need internet.
 
 Saves live in this browser. Keep the HTML at the same path. Under Saved
@@ -79,6 +79,8 @@ def build(output: Path, archive: Path) -> dict:
         mime = mimetypes.guess_type(path)[0] or 'application/octet-stream'
         return 'data:' + mime + ';base64,' + base64.b64encode((ROOT / path).read_bytes()).decode()
     assets = {'titleLogo': asset_uri('icons/judaea-universalis-logo.webp')}
+    for track in ('audio/ornaverunt.mp3', 'audio/mi-ymalel.mp3'):
+        assets[track] = asset_uri(track)
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     # The portable document supplies its own complete import map. Web-only
     # release URLs must not take precedence over the embedded module URLs.
