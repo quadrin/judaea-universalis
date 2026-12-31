@@ -1755,7 +1755,7 @@ export const FLAGS = {
   // §269 sweep by a commit: they are raised mid-campaign by a card, and a
   // court that does not exist at the start screen is easy to forget.
 
-  // The Host of Lukuas: the Cyrenean rising of 115, which threw down the
+  // Kirene (LUK): the Cyrenean rising of 115, which threw down the
   // temples of Cyrene — Zeus, Apollo, Artemis, Hecate, the Caesareum — and
   // proclaimed a king the Roman sources name twice and differently. The
   // broken column and the diadem are the two halves of that sentence.

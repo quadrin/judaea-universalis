@@ -1282,8 +1282,13 @@ export const DEFINES = {
     // Judaism and Greek: the pairing IS the argument. A player who joins this
     // war is allying with a foreign power that happens to share his religion,
     // which is exactly the relationship the period was trying to work out.
+    //
+    // Named for the place and not for the man. No source records what the
+    // rising called itself; Kirene is the Hebrew form of the city's name, and
+    // the one js/data/integrated_names.js already writes on the province. It
+    // outlasts whoever leads it. The tag stays LUK so older saves still load.
     LUK: {
-      name: 'The Host of Lukuas', adj: "Lukuas'", color: [150, 92, 138], religion: 'judaism', culture: 'greek', capital: 'Cyrene',
+      name: 'Kirene', adj: 'Kirenean', color: [150, 92, 138], religion: 'judaism', culture: 'greek', capital: 'Cyrene',
       description: 'The rising of the Greek-speaking diaspora, under a king the Roman sources name twice and differently.',
       ideas: { moraleMult: 1.15, manpowerMult: 1.1, incomeMult: 0.8 },
     },

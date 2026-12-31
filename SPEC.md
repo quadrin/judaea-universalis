@@ -6285,7 +6285,7 @@ period actually put to a Jewish state was never *whether to rise*. It was
 whether to join somebody else's rising — and a game that renders the rising as
 the player's own war cannot ask it.
 
-**The rising is now a state.** `LUK`, the Host of Lukuas, secedes from Rome
+**The rising is now a state.** `LUK`, called Kirene, secedes from Rome
 with its own colour, its own king and its own war, on every road and whatever
 Judaea decides. It is Jewish and Greek-speaking, and that pairing is the
 argument: a player who joins this war is allying with a foreign power that
@@ -19212,7 +19212,7 @@ Marduk's spade, the sign that stands for the god on every boundary stone in
 Babylonia. The dragon is better history and the spade is better at 22px.
 
 **And the two the sweep missed.** `HEZ` and `LUK` are in no bookmark's
-`activeTags` — the Party of God and the Host of Lukuas are raised
+`activeTags` — the Party of God and Kirene are raised
 mid-campaign by a card — so a check scoped to seated courts stepped over both,
 and both had been bare far longer than the Iron Age twenty-one. They are drawn
 now: for Cyrene the broken column and the diadem, which are the two halves of

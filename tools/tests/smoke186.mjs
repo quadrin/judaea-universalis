@@ -16,7 +16,7 @@
 //
 // The check is over EVERY court in the table, not just the ones a bookmark
 // seats. The first cut was scoped to `activeTags` because two courts — the
-// Party of God and the Host of Lukuas — are raised mid-campaign by a card and
+// Party of God and Kirene — are raised mid-campaign by a card and
 // had never had emblems either; scoping around them would have written the
 // older gap into the contract as if it were intended. They are drawn now, so
 // the rule is the plain one: if a court can appear on a map, it has a flag.

@@ -98,6 +98,8 @@ console.log('== the rising has a tag of its own, and it is not Judaea ==');
     '  Jewish and Greek-speaking, which is the whole argument (' + (def && def.religion) + '/' + (def && def.culture) + ')');
   ok(def && def.name !== 'Judaea' && !/Jude/i.test(def.name || ''),
     '  and it does not wear Judaea\'s name (' + (def && def.name) + ')');
+  ok(def && def.name === 'Kirene' && !/Lukuas/.test(def.name + def.adj),
+    '  and it is named for the place, not for its leader');
   const jud = (DEFINES.TAGS || {}).JUD;
   ok(!jud || String(def.color) !== String(jud.color),
     '  nor Judaea\'s colour, so the map can tell them apart');
