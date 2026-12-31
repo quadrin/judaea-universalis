@@ -177,10 +177,10 @@ export function warEnthusiasm(ctx, war, enemy, byTag) {
 
 // One score calculation for peace acceptance and the scores shown to players.
 // The military ledger remains the input, so repeated reads cannot add the
-// willingness adjustment again. Crown settlements use their military threshold.
-export function peaceWarScore(ctx, war, enemy, byTag, militaryWarScore, unifyCrown = false) {
+// willingness adjustment again.
+export function peaceWarScore(ctx, war, enemy, byTag, militaryWarScore) {
   const enthusiasm = warEnthusiasm(ctx, war, enemy, byTag);
-  const acceptanceAdjustment = unifyCrown || militaryWarScore >= 99 ? 0
+  const acceptanceAdjustment = militaryWarScore >= 99 ? 0
     : clamp(enthusiasm.willingness, -10, Math.max(0, militaryWarScore) * .25);
   const warScore = clamp(militaryWarScore + acceptanceAdjustment, -100, 100);
   return { militaryWarScore, warScore, enthusiasm, acceptanceAdjustment, acceptanceBudget: Math.max(0, warScore) };

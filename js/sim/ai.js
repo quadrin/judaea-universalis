@@ -982,10 +982,12 @@ export function buildAiPeaceDeal(ctx, war, winner, enemyTag, opts) {
   // the score covers the whole kingdom, the kingdom is what the treaty says.
   // Nothing else on the table is worth a clause beside it, so this is decided
   // first and, when it takes, decided alone.
-  if (info.canUnifyCrown && budget >= num(info.unifyCrownCost)) {
+  if (info.canUnifyCrown && num(options.budget, 100) >= info.unifyCrownCost) {
     const candidate = copyAiDeal(deal);
     candidate.unifyCrown = true;
-    if (accept(candidate, (ev) => ev.unifyCrown)) return deal;
+    // Let the treaty validator count enthusiasm even when military score alone falls short.
+    const crown = legalAiCandidate(ctx, war, winner, info.unifyCrownCost, candidate, ev => ev.unifyCrown);
+    if (crown) return crown.deal;
   }
 
   // An independence war has a political objective more exact than annexation.

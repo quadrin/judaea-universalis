@@ -22409,12 +22409,12 @@ acceptance budget. `evaluatePeaceDeal` consumes that result directly and
 separate-peace opponents and foreign-court inspection. The military ledger
 remains the input: repainting or reopening a dialog cannot apply a bonus twice.
 Positive adjustments retain the 25% military-score cap; reluctance can reduce
-the total, total victory remains capped at 100, and crown settlements retain
-their military threshold. Concession amounts and restoration prerequisites
+the total, total victory remains capped at 100, and taking the whole kingdom costs 80
+total war score including the enthusiasm adjustment. Concession amounts and restoration prerequisites
 that use military results identify that score explicitly.
 
 `smoke219` reproduces the screenshot's 37/42 case, checks the exact acceptance
-boundary, zero/negative scores, total victory, crown thresholds, live reluctance,
+boundary, zero/negative scores, total victory, live reluctance,
 separate opponents and repeated-read purity. `uitest78` exercises the actual
 outliner, Court war row, war overview and peace builder, verifies agreement
 between the displayed score and accepted/refused terms, and checks live updates

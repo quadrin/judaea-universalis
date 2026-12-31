@@ -7,7 +7,6 @@ import { ERAS } from '../../js/data/compendium.js';
 import { buildProvinceMapping } from '../../js/data/map_profile.js';
 import { initGame, makeCtx, gameActions } from '../../js/sim/init.js';
 import { spawnArmy } from '../../js/sim/military.js';
-import { peaceWarScore } from '../../js/sim/strategy.js';
 import { renderPeaceWarScore, renderPeaceStrategy, peaceScoreText } from '../../js/ui/peace_strategy.js';
 const snap = JSON.parse(readFileSync(new URL('../geom-snapshot.json', import.meta.url)));
 function scene(id = '66ce', keep = false) {
@@ -54,8 +53,6 @@ assert(s.actions.evaluatePeace(war.id, { gold: 460 }).acceptable);
 assert(!s.actions.evaluatePeace(war.id, { gold: 470 }).acceptable);
 console.log('PASS screenshot arithmetic: 37 military + 9.25 enthusiasm = 46.25 war score; 42-point terms accepted and 47 refused');
 
-const crown = peaceWarScore(s.ctx, war, 'ROM', s.tag, 37, true);
-assert.equal(crown.warScore, 37); assert.equal(crown.acceptanceAdjustment, 0);
 for (const value of [0, -25, 99, 100]) {
   war.warscore[s.tag] = value;
   const result = s.actions.evaluatePeace(war.id, { gold: 420 });
@@ -63,7 +60,7 @@ for (const value of [0, -25, 99, 100]) {
   assert.equal(result.acceptanceBudget, Math.max(0, value));
   assert.equal(result.acceptable, value >= 99);
 }
-console.log('PASS zero/negative military results, total victory and crown thresholds retain their actual acceptance rules');
+console.log('PASS zero/negative military results and total victory retain their actual acceptance rules');
 
 war.warscore[s.tag] = 37;
 s.game.armies = {}; s.game.tags.ROM.warExhaustion = 0; s.game.tags.ROM.manpower = 10000; s.game.tags.ROM.maxManpower = 10000;

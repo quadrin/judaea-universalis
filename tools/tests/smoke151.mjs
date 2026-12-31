@@ -159,11 +159,14 @@ console.log('== the clause: one kingdom, one price, war score alone ==');
   w.warscore.HER = 79;
   const shortOfIt = mil.evaluatePeaceDeal(ctx, w, 'HER', { unifyCrown: true });
   ok(!shortOfIt.acceptable && /crown is not signed away/i.test(shortOfIt.reason),
-    'one point short and the crown stays where it is: ' + shortOfIt.reason);
+    'below 80 total and the crown stays where it is: ' + shortOfIt.reason);
   w.warscore.HER = 80;
+  const reluctant = mil.evaluatePeaceDeal(ctx, w, 'HER', { unifyCrown: true });
+  ok(reluctant.warScore < 80 && !reluctant.acceptable, 'reluctance counts against the total at 80 military score');
+  w.warscore.HER = 90;
   const bought = mil.evaluatePeaceDeal(ctx, w, 'HER', { unifyCrown: true });
   ok(bought.acceptable && bought.cost === 80 && bought.unifyCrown,
-    'at 80 the argument is settled: ' + bought.reason);
+    'at or above 80 total the argument is settled: ' + bought.reason);
 
   // It supersedes the whole rest of the table — there is no court left to
   // cede a town, pay an indemnity, or be humiliated next month.

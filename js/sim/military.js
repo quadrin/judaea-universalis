@@ -7323,7 +7323,7 @@ export function evaluatePeaceDeal(ctx, war, byTag, deal, options = {}) {
   // Preserve the signed result used by surrender handling and AI descriptions,
   // without letting concessions buy extra demands (even in an invalid deal).
   const net = hasDemands ? cost : -offered;
-  const score = peaceWarScore(ctx, war, info.enemyLeader, byTag, info.myWs, unifyCrown);
+  const score = peaceWarScore(ctx, war, info.enemyLeader, byTag, info.myWs);
   const { enthusiasm, acceptanceBudget } = score;
   let acceptable, reason;
   if (mixedTerms) {
@@ -7384,7 +7384,7 @@ export function evaluatePeaceDeal(ctx, war, byTag, deal, options = {}) {
           ? 'The argument is settled: they renounce, and the crown is one.'
           : 'Our position compels them to accept.')
         : unifyCrown
-          ? `Taking the whole kingdom requires ${net} military score; we have ${Math.max(0, info.myWs)}.`
+          ? `The crown is not signed away until we reach ${net} war score.`
           : `They will bear ${Math.round(acceptanceBudget * 10) / 10} war score of demands (${net} asked; enthusiasm ${enthusiasm.level.toLowerCase()}).`;
     } else {
       // We are the ones paying (SPEC §222). A court accepts what covers what

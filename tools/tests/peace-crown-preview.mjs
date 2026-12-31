@@ -1,3 +1,4 @@
+import {buildAiPeaceDeal} from '../../js/sim/ai.js';
 import assert from 'node:assert/strict';
 import {DEFINES} from '../../js/data/defines.js';
 import {MAP_DATA} from '../../js/data/map_data.js';
@@ -16,30 +17,34 @@ function scene(id='67bce',player='ARI'){
 }
 {
  const {game,ctx,war,actions}=scene();
- war.warscore.ARI=66;war.warscore.HYR=-66;
  for(const p of game.provinces)if(p?.owner==='HYR')p.controller='ARI';
  game.tags.HYR.warExhaustion=40;
- const before=JSON.stringify(game),ordinary=actions.getWarScore(war.id);
- assert.equal(ordinary.warScore,82.5,'reproduce the screenshot war score');
+ for(const [military,total,allowed] of [[63,78.75,false],[64,80,true],[67,83.75,true]]){
+  war.warscore.ARI=military;war.warscore.HYR=-military;
+  const preview=evaluatePeaceDeal(ctx,war,'ARI',{unifyCrown:true});
+  assert.equal(preview.warScore,total);
+  assert.equal(preview.warScore,actions.getWarScore(war.id).warScore);
+  assert.equal(preview.acceptable,allowed);
+  assert.equal(!!buildAiPeaceDeal(ctx,war,'ARI').unifyCrown,allowed);
+  if(!allowed)assert.match(preview.reason,/80 war score/);
+ }
+ const before=JSON.stringify(game);
  const ev=evaluatePeaceDeal(ctx,war,'ARI',{unifyCrown:true});
- assert(ev.unifyCrown);assert.equal(ev.cost,80);assert.equal(ev.militaryWarScore,66);
- assert.equal(ev.acceptable,false,'the crown still requires its military threshold');
+ assert(ev.unifyCrown);assert.equal(ev.cost,80);assert.equal(ev.militaryWarScore,67);
+ assert(ev.acceptable);
  assert(!ev.expansion.some(r=>r.tag==='HYR'),'the eliminated claimant cannot appear as a future coalition member');
  assert(ev.expansion.some(r=>r.tag==='SEL'),'surviving neighboring courts still react');
  assert.equal(JSON.stringify(game),before,'preview is read-only');
  assert.deepEqual(evaluatePeaceDeal(ctx,war,'ARI',{unifyCrown:true}),ev,'preview is deterministic');
  const partial=evaluatePeaceDeal(ctx,war,'ARI',{provinces:[game.provinces.find(p=>p?.owner==='HYR').id]});
  assert(partial.expansion.some(r=>r.tag==='HYR'),'a surviving rival remains in the ordinary territorial preview');
- assert.match(renderPeaceWarScore(ev),/Military score/);
- assert.match(renderPeaceStrategy(ev),/Required/);
- assert(!renderPeaceStrategy(ev).includes('25%'),'crown settlements do not advertise an inapplicable enthusiasm cap');
- assert.equal(peaceTermsSummary(ev,{myWs:66}),'Taking the whole kingdom requires 80 military score; we have 66.');
- assert.match(ev.reason,/80 military score; we have 66/,'the refusal names the actual threshold');
- assert.match(peaceTermsSummary(partial,{myWs:66}),/we have 82\.5/,'ordinary terms retain their enthusiasm bonus');
+ assert.match(renderPeaceWarScore(ev),/War score.*83[.]8%/);
+ assert.match(renderPeaceStrategy(ev),/Enthusiasm <b>[+]16[.]8/);
+ assert.match(peaceTermsSummary(ev,{}),/80 war score.*83[.]8/);
+ assert.match(peaceTermsSummary(partial,{myWs:67}),/we have 83[.]8/);
  assert.equal(evaluatePeaceDeal(ctx,war,'ARI',{unifyCrown:true},{consequences:false}).expansion.length,0,'AI fast path skips consequence forecasting');
- console.log('PASS screenshot reproduction: 82.5 ordinary score, 66 military score, explicit crown requirement, and no eliminated claimant');
- war.warscore.ARI=80;war.warscore.HYR=-80;
- const accepted=evaluatePeaceDeal(ctx,war,'ARI',{unifyCrown:true});assert(accepted.acceptable);
+ console.log('PASS crown uses total war score at 78.75, 80 and 83.75');
+ const accepted=ev;
  const oldConcern=JSON.stringify(game.tags.HYR.expansionConcern);
  executePeaceDeal(ctx,war,'ARI',{unifyCrown:true});
  assert.equal(game.tags.HYR.alive,false);
