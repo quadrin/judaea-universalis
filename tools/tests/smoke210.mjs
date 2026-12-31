@@ -37,7 +37,7 @@ function months(ctx, n, economy = false) {
   }
 }
 const enact = (s, key, args = {}) => { const r = s.actions.runChapterStrategy(key, args); assert(r.ok, `${key}: ${r.why}`); return r; };
-assert.equal(PLAYABLE_ERAS.length, 11);
+assert.equal(PLAYABLE_ERAS.length, 12);
 assert(!PLAYABLE_ERAS.some(e => e.bookmark.id === '40bce'));
 assert(ERAS.find(e => e.bookmark.id === '40bce').legacy);
 assert.match(ERAS.find(e => e.bookmark.id === '67bce').bookmark.name, /Struggle/);

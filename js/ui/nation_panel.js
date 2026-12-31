@@ -951,7 +951,7 @@ export function createNationPanel(el, { DEFINES, onClose, onPeaceClick, onWarCli
     } else {
       setText(refs.govType, titleCase(t.govType || 'monarchy'));
     }
-    const capName = def.capital || '';
+    const capName = t.movedCapital || def.capital || '';
     if (capName) {
       const cap = ctx.prov ? ctx.prov(capName) : null;
       const held = cap && cap.controller === tag;

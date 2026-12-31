@@ -18,6 +18,7 @@ import {
   initGame, makeCtx, gameActions, reviveGame, reconcileGameProvinces, SAVE_VERSION,
 } from './js/sim/init.js';
 import { tickDay } from './js/sim/tick.js';
+import { tagDef } from './js/sim/military.js';
 import { monthlyCourtPlans } from './js/sim/court_plans.js';
 import { initUI } from './js/ui/ui.js';
 import { initSound } from './js/ui/sound.js';
@@ -257,8 +258,12 @@ async function boot() {
     actions = gameActions(ctx);
     if (wrapActions) actions = wrapActions(actions);
     ui.bindGame(ctx, actions);
-    const jer = ctx.prov('Jerusalem');
-    if (jer) camera.centerOn(jer.x, jer.y, 1.8);
+    // A chapter opens on Jerusalem, unless it says its players live elsewhere
+    // (115 CE: Kirene and Adiabene are both off that screen), and then on the
+    // seat, wherever the campaign has moved it to.
+    const seat = entry.bookmark.openOnSeat && (tagDef(ctx, game.playerTag) || {}).capital;
+    const home = (seat && ctx.prov(seat)) || ctx.prov('Jerusalem');
+    if (home) camera.centerOn(home.x, home.y, 1.8);
     colorsDirty = true;
     window._ctx = ctx; // debug handles
     window._actions = actions;

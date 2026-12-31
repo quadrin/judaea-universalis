@@ -2308,6 +2308,7 @@ export const FORMABLES = [
   },
   // ---- the remaining Judaean government crowns (SPEC §250) ---------------
   ...GOVERNMENT_CROWNS,
+  israelFrom('LUK', ['115ce']),
   israelFrom('EPJ', ['132ce']),
   israelFrom('KGJ', ['132ce', '614ce']),
 ];

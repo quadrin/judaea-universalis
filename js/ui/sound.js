@@ -478,7 +478,7 @@ export function initSound(bus, getGame) {
   // mode, major with a flat seventh), war Freygish (Ahava Rabbah) — and in
   // each age's lead voice:
   //   'lyre'    (167 BCE – 66 CE): kinnor plucks doubled by a soft horn.
-  //   'klezmer' (132 – 614):       a warm, gently breathing reed.
+  //   'klezmer' (115 – 614):       a warm, gently breathing reed.
   //   'hora'    (1948):            a horn ensemble — and Hava Nagila (the
   //             traditional nigun) returns as an occasional refrain rather
   //             than a loop; a military snare underlines the war.
@@ -562,7 +562,7 @@ export function initSound(bus, getGame) {
   const STYLE_BY_BOOKMARK = {
     '931bce': 'lyre', '732bce': 'lyre', '597bce': 'lyre',
     '167bce': 'lyre', '67bce': 'lyre', '40bce': 'lyre', '66ce': 'lyre',
-    '132ce': 'klezmer', '351ce': 'klezmer', '614ce': 'klezmer',
+    '115ce': 'klezmer', '132ce': 'klezmer', '351ce': 'klezmer', '614ce': 'klezmer',
     '1948ce': 'hora',
   };
 

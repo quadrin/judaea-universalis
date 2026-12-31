@@ -73,8 +73,8 @@ const expectedRosters = [
   ['JDH'],
   ['HAS'],
   ['HYR', 'ARI', 'ADI'],
-  ['HER', 'ATG', 'ADI'],
-  ['JUD', 'AGR', 'ADI'],
+  ['JUD', 'AGR', 'ADI'],   // (40 BCE is a legacy entry: loadable, not on the track)
+  ['LUK', 'ADI'],   // SPEC §320: the rising of Cyrene, and the Tigris bank
   ['JUD', 'ADI'],
   ['JUD'],          // SPEC §235, the rising against Gallus: one chair, and the
                     // Empire keeps a full court it is never offered

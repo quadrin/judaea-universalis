@@ -207,6 +207,19 @@ export const ESTATE_ASKS = {
     { kind: 'men', name: 'The Horse Comes Down', text: 'The hill squadrons answer the summons with remounts to spare.' },
     { kind: 'zeal', name: 'The Lance Is Sharpened', text: 'The riders school the host in the wheeling charge of the uplands.' },
   ],
+  // The Host out of Cyrene (SPEC §320).
+  marchers: [
+    { kind: 'zeal', name: 'The Song of the Road', text: 'The column sings it from the front to the baggage, and it takes a quarter of an hour to arrive.' },
+    { kind: 'men', name: 'Every Family Sends Another', text: 'The camp counts itself again and finds more men in it than it had admitted to.' },
+  ],
+  settled: [
+    { kind: 'coin', name: 'The Archons Open the Common Chest', text: 'Four centuries of a careful community\'s savings, against a signature.' },
+    { kind: 'counsel', name: 'The Rolls of the Community', text: 'The archons know who can read, who can count and who can be trusted, and have it in writing.', point: 'gov' },
+  ],
+  oniads: [
+    { kind: 'blessing', name: 'The Priests Bless the Host', text: 'Hands raised, in the old order, by men who can recite their fathers back to Zadok.' },
+    { kind: 'calm', name: 'The Garrison Villages Keep the Peace', text: 'The people of Onias have policed the Delta for other governments, and know every dike in it.' },
+  ],
   // The court at Zafar (SPEC §208).
   negus_men: [
     { kind: 'zeal', name: 'The Garrison Drills the Host', text: 'The men who broke a kingdom teach the crown\'s companies how they did it.' },

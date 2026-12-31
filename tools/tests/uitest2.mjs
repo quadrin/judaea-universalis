@@ -39,9 +39,8 @@ await page.evaluate(() => localStorage.clear());
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForSelector('.bm-card', { timeout: BOOT_MS });
 
-// Nine bookmark cards, chronological (the Kitos card retired in v5.1 — this
-// suite's stale nth(7) went with it, fixed in v5.4 — and SPEC §235 added the
-// rising against Gallus between Bar Kokhba and the Keepers).
+// Twelve cards, chronological: §235 added the rising against Gallus, §268 the
+// three Iron Age chapters and §320 the Kitos War, and 40 BCE is a legacy entry.
 const cards = await page.locator('.bm-card').count();
 ok(cards === 12, 'twelve bookmark cards on the start screen: ' + cards);
 const lastCard = (await page.locator('.bm-card').nth(cards - 1).textContent()) || '';

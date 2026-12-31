@@ -1170,6 +1170,145 @@ export const CHAPTER_PATHS = Object.freeze([
   }),
 
   Object.freeze({
+    id: '115ce',
+    title: 'The Kitos War',
+    lastYear: 138,
+    forks: [
+      Object.freeze({
+        id: 'what_he_is_called',
+        question: 'One historian calls him a king. Does anybody else?',
+        roads: [
+          Object.freeze({
+            id: 'crowned', name: 'The King in the Column',
+            marker: 'lukuasCrowned', entry: 'ev115_what_he_is_called',
+            terminal: 'ev115_what_the_crown_was_for', historical: true,
+            note: 'SPEC §320. What Eusebius says happened. The government changes and the name of the state does not.',
+          }),
+          Object.freeze({
+            id: 'council', name: 'The Archons Sign',
+            marker: 'hostCouncilKept', entry: 'ev115_what_he_is_called',
+            terminal: 'ev115_the_council_sits',
+            note: 'SPEC §320. Jewish Cyrene had been run by archons and an assembly for three centuries; here it goes on being.',
+          }),
+        ],
+      }),
+      Object.freeze({
+        id: 'the_greek_cities',
+        question: 'There are ropes on the columns of the temples of Cyrene. Who gives the order, and which one?',
+        roads: [
+          Object.freeze({
+            id: 'thrown_down', name: 'The Terrace Burned',
+            marker: 'templesThrownDown', entry: 'ev115_the_temples_of_cyrene',
+            terminal: 'ev115_what_the_fire_left', historical: true,
+            note: 'SPEC §320. The one thing about this war that archaeology confirms.',
+          }),
+          Object.freeze({
+            id: 'spared', name: 'The Temples Left Standing',
+            marker: 'templesSpared', entry: 'ev115_the_temples_of_cyrene',
+            terminal: 'ev115_the_city_that_kept_its_gods',
+            note: 'SPEC §320. A war on Rome that declines to be a war on the Greeks.',
+          }),
+        ],
+      }),
+      Object.freeze({
+        id: 'where_the_host_stops',
+        question: 'An army can go on for ever. A country has to be somewhere. Where?',
+        roads: [
+          Object.freeze({
+            id: 'zion', name: 'The Road to Zion',
+            marker: 'roadToZion', entry: 'ev115_where_the_host_stops',
+            terminal: 'ev115_the_house_on_the_hill', historical: true,
+            note: 'SPEC §320. The destination historians infer. Its last card is the arrival, and the state may take the name Judaea there.',
+          }),
+          Object.freeze({
+            id: 'goshen', name: 'Goshen',
+            marker: 'riverKept', entry: 'ev115_where_the_host_stops',
+            terminal: 'ev115_the_river_rises_for_us',
+            note: 'SPEC §320. The Host stops on the Nile, moves its capital there, and is named for the last time Israel did.',
+          }),
+          Object.freeze({
+            id: 'kirene', name: 'The Green Mountain',
+            marker: 'greenMountainKept', entry: 'ev115_where_the_host_stops',
+            terminal: 'ev115_the_green_mountain',
+            note: 'SPEC §320. Home, with the wells on the road stopped up behind it.',
+          }),
+        ],
+      }),
+      Object.freeze({
+        id: 'does_the_land_answer',
+        question: 'The war of the dispersion writes to the sages at Yavneh. Does Judaea rise with it?',
+        roads: [
+          Object.freeze({
+            id: 'land_rises', name: 'One War From Libya to the Tigris',
+            marker: 'landRoseIn117', entry: 'ev115_letters_to_yavneh',
+            terminal: 'ev115_the_two_brothers',
+            note: 'SPEC §320. Judaea secedes from Rome as its own state, sixteen years before Bar Kosiba.',
+          }),
+          Object.freeze({
+            id: 'land_quiet', name: 'The Land Kept Out of It',
+            marker: 'landKeptQuiet', entry: 'ev115_letters_to_yavneh',
+            terminal: 'ev115_the_letter_from_yavneh', historical: true,
+            note: 'SPEC §320. What the silence of the sources suggests, and it is only a silence.',
+          }),
+        ],
+      }),
+      Object.freeze({
+        id: 'hadrians_terms',
+        question: 'Hadrian gave back three provinces in a month. What would he have given a fourth?',
+        roads: [
+          Object.freeze({
+            id: 'terms_signed', name: 'Those Presently at Cyrene',
+            marker: 'hadrianTermsSigned', entry: 'ev115_hadrians_terms',
+            terminal: 'ev115_the_annual_gift_falls_due',
+            note: 'SPEC §320. Peace on the ground as it stands, less Alexandria, for a yearly gift.',
+          }),
+          Object.freeze({
+            id: 'terms_refused', name: 'Not an Expense',
+            marker: 'hadrianTermsRefused', entry: 'ev115_hadrians_terms',
+            terminal: 'ev115_the_war_that_did_not_end',
+            note: 'SPEC §320. He was hoping to stop, and now he has to win.',
+          }),
+        ],
+      }),
+      Object.freeze({
+        id: 'the_permit',
+        question: 'The Midrash remembers a permit to rebuild the Temple, and its withdrawal. What is done about it?',
+        roads: [
+          Object.freeze({
+            id: 'house_raised', name: 'Smoke on the Mount',
+            marker: 'houseRaised', entry: 'ev115_the_permit',
+            terminal: 'ev115_smoke_on_the_mount',
+            note: 'SPEC §320. Only offered to a player whose people actually hold the hill.',
+          }),
+          Object.freeze({
+            id: 'stones_kept', name: 'The Lion and the Bird',
+            marker: 'houseStonesKept', entry: 'ev115_the_permit',
+            terminal: 'ev115_the_lion_and_the_bird', historical: true,
+            note: 'SPEC §320. Genesis Rabbah 64:10 as it stands, with Joshua ben Hananiah talking a crowd out of a war.',
+          }),
+        ],
+      }),
+      Object.freeze({
+        id: 'the_bridge_on_the_tigris',
+        question: 'Adiabene: Trajan is putting his boats together on the far bank. Hold this one, or cross?',
+        roads: [
+          Object.freeze({
+            id: 'bank_held', name: 'The Bank Held',
+            marker: 'tigrisBankHeld', entry: 'ev115a_the_bridge_on_the_tigris',
+            terminal: 'ev115a_the_bank_remembered', historical: true,
+            note: 'SPEC §320. What Mebarsapes did. He lost the kingdom for it, for eighteen months.',
+          }),
+          Object.freeze({
+            id: 'bowed', name: 'The City Standing',
+            marker: 'adiabeneBowed', entry: 'ev115a_the_bridge_on_the_tigris',
+            terminal: 'ev115a_the_bowing_remembered',
+            note: 'SPEC §320. What Abgar of Edessa did, up to the point where Edessa was burned.',
+          }),
+        ],
+      }),
+    ],
+  }),
+  Object.freeze({
     id: '132ce',
     title: 'The Bar Kokhba Revolt',
     lastYear: 425,

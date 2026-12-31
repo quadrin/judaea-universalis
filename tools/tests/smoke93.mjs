@@ -134,9 +134,10 @@ console.log('== the question reaches every chapter that can proclaim the crown =
     for (const b of (f.bookmarks || [])) chapters.add(b);
   }
   // Seven since §237 opened the crown to the rising of 351 — which plays the
-  // house of David like its neighbours, and had nowhere to crown him.
-  ok(chapters.size === 7,
-    'MLI is formable in seven chapters (' + [...chapters].sort().join(', ') + ')');
+  // house of David like its neighbours, and had nowhere to crown him. Eight
+  // since §320: a Host that reached Jerusalem is owed the same question.
+  ok(chapters.size === 8,
+    'MLI is formable in eight chapters (' + [...chapters].sort().join(', ') + ')');
   const missing = [];
   for (const id of chapters) {
     const era = ERAS.find((e) => e.bookmark.id === id);

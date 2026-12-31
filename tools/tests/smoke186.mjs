@@ -66,9 +66,10 @@ console.log('== every court has an emblem ==');
   const bareSeated = [...seated].filter((t) => t !== 'WASTE' && !emblemOf(t)).sort();
   ok(!bareSeated.length, '  and every seated court carries art ('
     + (bareSeated.join(' ') || 'all of them') + ')');
-  // The two that arrive only by card, which the first cut of this suite had
-  // to exempt and no longer does.
-  ok(!seated.has('HEZ') && !seated.has('LUK'), '  HEZ and LUK are raised by a card, not seated');
+  // The one that arrives only by card. Kirene was the other until SPEC §320
+  // gave it a chapter; in 66 it is still raised by one.
+  ok(!seated.has('HEZ'), '  HEZ is raised by a card, not seated');
+  ok(seated.has('LUK'), '  LUK is seated, by the Kitos War');
   ok(!!emblemOf('HEZ') && !!emblemOf('LUK'), '  and are drawn all the same');
 }
 

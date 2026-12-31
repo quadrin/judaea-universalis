@@ -12,6 +12,10 @@ intelligence systems, including old adopted saves and repeat-month behavior.
 expiry, save/load and nation formation. `node tools/tests/allied-orders-war.mjs`
 checks actual army destinations, safe routing and urgent home-defense overrides.
 
+`node tools/tests/smoke222.mjs` checks the 115 CE chapter (SPEC §320): the
+name and the seat that follow the ground, two wars at boot, one marker per
+fork, every answer to every card in both chairs, and each ending.
+
 `node tools/tests/smoke221.mjs` checks that national paths are passive idea
 groups: the texts promise no operations, old saves wind down a human court's
 holdings once and return what they stored, AI courts keep theirs, and the

@@ -36,7 +36,7 @@ to `downloads/`. Rebuild and commit the downloads whenever game code changes.
 A [single HTML download](https://quadrin.github.io/judaea-universalis/downloads/Judaea-Universalis-Offline.html)
 is also available (save the page as HTML, then open that file).
 
-An EU4-style grand-strategy game set in the ancient Near East. Eleven bookmarks,
+An EU4-style grand-strategy game set in the ancient Near East. Twelve bookmarks,
 every one played from an Israelite side:
 **The Kingdom Divided, 931 BCE** (Israel or Judah, at war with each other from
 the first spring),
@@ -46,6 +46,7 @@ years of the northern kingdom),
 **The Maccabean Revolt, 167 BCE** (Hasmonean Judaea),
 **The Struggle for Judaea, 67 BCE** (the civil war, foreign patrons and the conditional rise of Herod),
 **The Great Revolt, 66 CE** (Judaea, Agrippa II's kingdom, or Adiabene),
+**The Kitos War, 115 CE** (Kirene — the rising of Jewish Cyrene — or Adiabene),
 **The Bar Kokhba Revolt, 132 CE** (Judaea or Adiabene),
 **The Rising Against Gallus, 351 CE** (the Galilee, while the Empire fights itself),
 **The Keepers, 529 CE** (Samaria under Justinian),
@@ -162,6 +163,7 @@ monthly clock and pause if funding or control is lost.
 | 167 BCE | Local supporters, stored recruits, regional levies and professional army reforms |
 | 67 BCE | Estate backing, rival patron agreements and postwar consolidation |
 | 66 CE | Regional commands, requisitions, emergency taxation and unified command |
+| 115 CE | Requisition on the march, a network carried with the army, taxes once there is ground to assess |
 | 132 CE | Prepared depots, finite local supplies and networks that occupation suppresses |
 | 351 CE | Imperial commitments and separate local-government, recognition and independence peace terms |
 | 529 CE | Municipal funding, local worship guarantees and religious law |
@@ -328,7 +330,7 @@ The three Iron Age chapters (931, 732 and 597 BCE) draw the Levant's
 provinces along its landscape — the Jordan, the Yarmuk, the Jabbok and the
 Zered, the Carmel and the Lebanon crest, the edges of the Jezreel and the
 Shephelah — instead of the Roman-era Voronoi cells every other chapter uses
-(`js/data/iron_age_map.js`, SPEC §271). The other nine chapters keep every
+(`js/data/iron_age_map.js`, SPEC §271). The other ten chapters keep every
 border they had; `node tools/provshape.mjs 931bce --png` previews the drawn
 map without a browser.
 
@@ -373,6 +375,17 @@ static site, the zero dependencies, or the missing build step changes.
 
 ## What's in the slice
 
+- **The war between the wars (SPEC §320).** In 115 CE, while Trajan was on the
+  Tigris, the Jews of Cyrene, Egypt and Cyprus rose, and by the autumn of 117
+  the oldest and richest communities of the dispersion were gone. The game went
+  from 66 to 132 and never mentioned it. The chapter's state is **Kirene**, the
+  Hebrew name of the city it starts in, and the name follows the ground: it is
+  *Goshen* if the host stops at the Nile and *Judaea* if it governs from
+  Jerusalem. Rome fights two wars at once with a fourteen-month counter on its
+  books; when the counter ends, Marcius Turbo lands. **Adiabene** plays the same
+  years from the other bank of the Tigris. Seven charted forks, two mission
+  trees, and eighty cards from the letters, papyri and rubble that are
+  most of what survives.
 - **Three chapters before every other chapter (SPEC §268).** The game used to
   begin in 167 BCE and call itself a game about the Jewish state; the state it
   is about is nine hundred years older than that. **931 BCE** is the only

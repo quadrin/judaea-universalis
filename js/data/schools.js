@@ -1478,6 +1478,246 @@ export const QUARRELS = {
   // sabbatical year and men who had not turned up. The schools and the war
   // office are both in those letters, disagreeing.
   // ══════════════════════════════════════════════════════════════════════
+  // The Host out of Cyrene (SPEC §320). Not a quarrel about whether to keep the
+  // Law but about where: the men who were promised Jerusalem, against a
+  // priesthood that has been serving an altar in Egypt since the Maccabees.
+  zion_and_the_river: {
+    id: 'zion_and_the_river',
+    title: 'Zion and the River',
+    hi: {
+      seat: 'marchers',
+      name: 'Next Year in Jerusalem',
+      effects: { moraleMult: 1.1, reinforceMult: 1.1, incomeMult: 0.92, growthMult: 0.95 },
+      text: '+10% morale, +10% reinforcement, −8% income, −5% growth',
+      blurb: 'Everything here is temporary and everybody knows it. Nobody repairs a roof. It is '
+        + 'the best army in the world to be in and a poor country to be left in.',
+    },
+    lo: {
+      seat: 'oniads',
+      name: 'An Altar by the River',
+      effects: { incomeMult: 1.1, unrestAll: -0.6, moraleMult: 0.94 },
+      text: '+10% income, −0.6 unrest, −6% morale',
+      blurb: 'The House of Onias has a verse, a priesthood and a town, and has pointed out that God '
+        + 'was perfectly able to find Israel in Egypt the last time.',
+    },
+    mid: 'The prayer for return is said three times a day, facing east, by people who are digging '
+      + 'a well.',
+    states: {
+      concord: {
+        name: 'Two Houses, One Road',
+        blurb: 'The priests bless the march and the marchers guard the altar, and each side has '
+          + 'privately decided that the other is a stage it will grow out of.',
+      },
+      breachHi: {
+        name: 'The Marchers Go On Ahead',
+        blurb: 'They have been told once too often that this is far enough. There are gaps in the '
+          + 'lines every morning, and tracks going east.',
+      },
+      breachLo: {
+        name: 'The Doors Locked From Inside',
+        blurb: 'The priests of Onias have shut their temple again, themselves this time, and taken '
+          + 'the lamps in. Vespasian only did it once.',
+      },
+      schism: {
+        name: 'Neither Here Nor There',
+        blurb: 'The ones who wanted Jerusalem have stopped marching and the ones who wanted Egypt '
+          + 'have stopped praying in it. What is left is a very large number of people in a field.',
+      },
+    },
+    crises: {
+      hi: {
+        id: 'column',
+        title: 'The Column at the Crossroads',
+        text: 'Two thousand of the Marchers have formed up on the east road with their families and '
+          + 'their carts. They have not mutinied. They have sent a very civil message to say that '
+          + 'they are going to Jerusalem, that the government is welcome to come, and that they '
+          + 'will wait until noon.',
+        options: [
+          {
+            label: 'Ride out and lead them',
+            tooltip: 'Costs 50 martial points. The Marchers +22, the House of Onias −16, and the '
+              + 'reading swings to Zion.',
+            cost: { mar: 50 }, hi: 22, lo: -16, push: 3,
+            flag: 'ledTheColumn',
+            chronicle: 'Two thousand Marchers set out for Jerusalem without orders, and were given some at the first well.',
+          },
+          {
+            label: 'Let noon pass',
+            tooltip: '−1 stability. The Marchers −20, the House of Onias +14, and the reading swings '
+              + 'to the river.',
+            stability: -1, hi: -20, lo: 14, push: -3,
+            flag: 'noonPassed',
+            chronicle: 'The Marchers waited until noon, and then until evening, and then unpacked the children.',
+          },
+        ],
+      },
+      lo: {
+        id: 'vessels',
+        title: 'The Vessels of Onias',
+        text: 'When Vespasian\'s man came to lock the temple he was given an inventory, and it was '
+          + 'short. The priests have now brought out what was missing from it: a lamp that hangs on a '
+          + 'golden chain, basins, and a set of silver trumpets. They have set them up. They mean to '
+          + 'light the lamp on the festival, and to offer.',
+        options: [
+          {
+            label: 'Light it',
+            tooltip: 'Costs 80 talents. The House of Onias +22, the Marchers −16, and the reading '
+              + 'swings to the river.',
+            treasury: -80, lo: 22, hi: -16, push: -3,
+            flag: 'oniasLampLit',
+            chronicle: 'The lamp of Onias was lit on its golden chain, and there was an altar again in the land of Egypt.',
+          },
+          {
+            label: 'Carry them to Jerusalem',
+            tooltip: '+8 legitimacy, −1 stability. The Marchers +16, the House of Onias −22, and the '
+              + 'reading swings to Zion.',
+            legitimacy: 8, stability: -1, hi: 16, lo: -22, push: 3,
+            flag: 'vesselsCarried',
+            chronicle: 'The vessels of Onias were packed in wool and loaded, and a priest of eighty walked beside the cart with one hand on it.',
+          },
+        ],
+      },
+    },
+    rulings: [
+      {
+        id: 'river_altar',
+        name: 'The Altar at Leontopolis',
+        question: 'The Law allows one altar, in the place that He shall choose. Isaiah says there '
+          + 'will be an altar to the Lord in the midst of the land of Egypt. There is one. May a '
+          + 'priest who has served at it serve anywhere else?',
+        source: 'Deuteronomy 12:13–14 against Isaiah 19:19; m. Menahot 13:10: "Priests who have '
+          + 'ministered in the House of Onias shall not minister in the Temple in Jerusalem."',
+        cost: { infl: 60 },
+        hi: {
+          label: 'One place, and it is not this one',
+          name: 'One Altar',
+          text: '+6% morale, +0.15 legitimacy a month',
+          effects: { moraleMult: 1.06, legitimacyAdd: 0.15 },
+          push: 2,
+          blurb: 'The House of Onias is a synagogue with ideas. The camp approves, loudly, and not '
+            + 'one of them has ever seen the place that He chose.',
+        },
+        lo: {
+          label: 'Read Isaiah again',
+          name: 'An Altar to the Lord in the Midst of Egypt',
+          text: '−0.6 unrest, +0.2 legitimacy a month, −4% morale',
+          effects: { unrestAll: -0.6, legitimacyAdd: 0.2, moraleMult: 0.96 },
+          push: -2,
+          blurb: 'A prophet foresaw it, a Ptolemy paid for it, and there is presently no other one. '
+            + 'Yavneh\'s reply is four lines long and very courteous.',
+        },
+      },
+      {
+        id: 'river_return',
+        name: 'You Shall Not Return That Way',
+        question: 'Three times the Law says that Israel shall never go back to Egypt. There have been '
+          + 'Jews in Egypt since Jeremiah was carried there shouting. Is a farm on the Nile a sin?',
+        source: 'Exodus 14:13, Deuteronomy 17:16 and 28:68; Mekhilta, Beshallach 2: three times they '
+          + 'returned, and three times they fell, "and the third was in the days of Trajan".',
+        cost: { gov: 60 },
+        hi: {
+          label: 'Every farm here is a tent',
+          name: 'Tents, Not Houses',
+          text: '−10% army maintenance, +5% manpower, −4% income',
+          effects: { maintMult: 0.9, manpowerMult: 1.05, incomeMult: 0.96 },
+          push: 2,
+          blurb: 'No land may be bought, only rented, and only by the year. The landlords have begun '
+            + 'to find the Law of Moses very interesting.',
+        },
+        lo: {
+          label: 'To live is permitted; to be Egyptians is not',
+          name: 'The Farms on the Nile',
+          text: '+8% income, +6% growth',
+          effects: { incomeMult: 1.08, growthMult: 1.06 },
+          push: -2,
+          blurb: 'The verse forbids going back to what we were there, which was slaves. As a reading '
+            + 'it is not strong. As a harvest it is excellent.',
+        },
+      },
+      {
+        id: 'river_greek',
+        name: 'The Law in Greek',
+        question: 'Nobody from Cyrene can follow the reading of the Law in Hebrew. The Greek Law is '
+          + 'two hundred and fifty miles from here and three hundred and fifty years old, and was made '
+          + 'by seventy elders in this country. May it be read in the congregation, by itself?',
+        source: 'm. Megillah 1:8 (Rabban Simeon ben Gamaliel: "Even the books they permitted to be '
+          + 'written only in Greek"); b. Megillah 9a; Philo, Moses II.41, on the yearly festival at Pharos.',
+        cost: { infl: 50 },
+        hi: {
+          label: 'In Hebrew, and then explained',
+          name: 'The Holy Tongue in the Camp',
+          text: '+0.2 legitimacy a month, −3% trade',
+          effects: { legitimacyAdd: 0.2, tradeMult: 0.97 },
+          push: 2,
+          blurb: 'The reading takes twice as long, and at the end of it twelve thousand people can say '
+            + 'one sentence in the language of the place they are going to.',
+        },
+        lo: {
+          label: 'In the language they weep in',
+          name: 'The Greek Law',
+          text: '+6% trade, −0.4 unrest',
+          effects: { tradeMult: 1.06, unrestAll: -0.4 },
+          push: -2,
+          blurb: 'On Pharos they used to keep a day for it, on the beach, with their neighbors. '
+            + 'The reader begins, and people\'s lips are moving.',
+        },
+      },
+      {
+        id: 'river_spoil',
+        name: 'The Gold of the Temples',
+        question: 'The army has eleven temples\' worth of silver, and wages to pay. The Law says of '
+          + 'idols: you shall not covet the silver or the gold that is on them. Can it be melted?',
+        source: 'Deuteronomy 7:25–26; m. Avodah Zarah 3–4, where an idol that its own worshipers have '
+          + 'broken or sold is only metal; and 2 Maccabees 12:40, on what was found under the dead men\'s shirts.',
+        cost: { mar: 50 },
+        hi: {
+          label: 'Into the sea with it',
+          name: 'Thrown in the Salt Sea',
+          text: '+6% discipline, −4% income',
+          effects: { disciplineMult: 1.06, incomeMult: 0.96 },
+          push: 2,
+          blurb: 'It goes off the mole in baskets. Nobody in this army will be found with an amulet '
+            + 'under his shirt; and several divers have applied for leave.',
+        },
+        lo: {
+          label: 'Let a Greek break it first',
+          name: 'Annulled by a Greek',
+          text: '+8% income',
+          effects: { incomeMult: 1.08 },
+          push: -2,
+          blurb: 'A Greek is found who will chip the ear off a god for a fee, after which it is '
+            + 'bullion. He has set up a stall. It is all perfectly in order.',
+        },
+      },
+      {
+        id: 'river_sabbath',
+        name: 'Marching on the Sabbath',
+        question: 'A man may walk two thousand cubits. The next well is eleven miles. The Romans know '
+          + 'what day it is.',
+        source: '1 Maccabees 2:41, on fighting; Josephus, Antiquities XIV.63, on what Pompey did with the '
+          + 'difference; and m. Shabbat 18 and Eruvin 4 on limits, danger and wells.',
+        cost: { mar: 50 },
+        hi: {
+          label: 'The road is the battle',
+          name: 'The Road Is the Battle',
+          text: '+8% reinforcement, +4% morale, +0.4 unrest',
+          effects: { reinforceMult: 1.08, moraleMult: 1.04, unrestAll: 0.4 },
+          push: 2,
+          blurb: 'If it is permitted to fight then it is permitted to arrive. The column moves off '
+            + 'without singing, that one day, and goes the faster for it.',
+        },
+        lo: {
+          label: 'Camp on Friday, at water',
+          name: 'Camped at the Well',
+          text: '+4% discipline, −0.4 unrest',
+          effects: { disciplineMult: 1.04, unrestAll: -0.4 },
+          push: -2,
+          blurb: 'Every stage is counted backward from Friday. The quartermasters say that no army '
+            + 'has ever been so well planned, or so predictable.',
+        },
+      },
+    ],
+  },
   star_and_schools: {
     id: 'star_and_schools',
     title: 'The Star and the Schools',

@@ -89,6 +89,7 @@ console.log('== the Temple gate: where the office existed, and only there ==');
     '732bce': true, // the first playable chair here is Judah, and the House is its own
     '597bce': true, // taken and not burned: the house is standing when the chapter opens
     '167bce': true, '67bce': true, '40bce': true, '66ce': true,
+    '115ce': false, // forty-five years after the burning; only `houseRaised` puts it back
     '132ce': false, // the House is down; only `altarRaised` puts it back
     '351ce': false, // …and still down in 351: Julian's offer is a fork, not a start
     '529ce': true, // the Samaritan High Priesthood is a continuous line

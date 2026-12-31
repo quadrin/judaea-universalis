@@ -1,0 +1,275 @@
+// Headless regression — SPEC §320: The Kitos War, 115 CE.
+//
+// What would rot silently if somebody tidied the chapter later:
+//
+//   1. The state is KIRENE. Not a man's name, not a kind of government: the
+//      name changes only when the ground does (Goshen on the river, Judaea on
+//      the hill), and crowning the man in the column changes the government and
+//      leaves the name alone.
+//   2. Rome is fighting the wrong war. Two wars at boot, a counter on Rome's
+//      own books, and both close when Trajan does.
+//   3. Every fork writes one of its two markers and never both, whichever
+//      option is taken.
+//   4. A seat can move. The tag keeps `movedCapital`, and tagDef honours it.
+//   5. Losing is losing OBEDIENCE for Kirene (occupied registers do not count)
+//      and losing the TITLE for Adiabene (occupied is not annexed).
+//   6. A rising that holds nothing is struck off the map by a card; it does not
+//      stand at war for twenty years with no army and no ground.
+//   7. The House raised in 119 is a Temple that stands, for every reader.
+const R = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
+const { DEFINES } = await import(R + '/js/data/defines.js');
+const { MAP_DATA } = await import(R + '/js/data/map_data.js');
+const { ERAS } = await import(R + '/js/data/compendium.js');
+const { BOOKMARK_115 } = await import(R + '/js/data/bookmark_115ce.js');
+const { CHAPTER_PATHS } = await import(R + '/js/data/chapter_paths.js');
+const { QUARRELS } = await import(R + '/js/data/schools.js');
+const { eraIdeaGroupsFor } = await import(R + '/js/data/era_ideas.js');
+const { campaignGuidance } = await import(R + '/js/data/campaign_guidance.js');
+const { buildProvinceMapping } = await import(R + '/js/data/map_profile.js');
+const { initGame, makeCtx, gameActions } = await import(R + '/js/sim/init.js');
+const { fireEvent } = await import(R + '/js/sim/events.js');
+const { tagDef } = await import(R + '/js/sim/military.js');
+const { templeStands } = await import(R + '/js/sim/sacred.js');
+
+let failures = 0;
+const ok = (cond, msg) => {
+  if (cond) console.log('  PASS', msg);
+  else { failures++; console.error('  FAIL', msg); }
+};
+
+const N = MAP_DATA.provinces.length;
+const flatGeom = {
+  neighbors: Array.from({ length: N + 1 }, () => new Set()),
+  centroids: [null, ...MAP_DATA.provinces.map((p) => {
+    const [x, y] = MAP_DATA.project(p.lon, p.lat);
+    return { x, y };
+  })],
+  areas: new Int32Array(N + 1), bbox: [], coastal: [], offshore: [],
+};
+
+const era = ERAS.find((e) => e.bookmark.id === '115ce');
+const card = (id) => era.events.find((e) => e && e.id === id) || null;
+
+const warnings = [];
+const realWarn = console.warn;
+console.warn = (...a) => { warnings.push(a.map((x) => (x && x.message) || String(x)).join(' ')); realWarn(...a); };
+
+function boot(tag) {
+  const provinceMap = buildProvinceMapping(MAP_DATA, BOOKMARK_115);
+  const game = initGame({
+    DEFINES, MAP_DATA, geom: flatGeom, bookmark: BOOKMARK_115, events: era.events,
+    playerTag: tag, rngSeed: 17, provinceMap,
+  });
+  const ctx = makeCtx({
+    game, DEFINES, MAP_DATA, geom: flatGeom,
+    bus: { emit() {}, on() { return () => {}; } },
+    bookmark: BOOKMARK_115, events: era.events, provinceMap,
+  });
+  return { game, ctx, actions: gameActions(ctx) };
+}
+// Fire a card and take option i, through the same door the interface uses.
+function play(w, id, i) {
+  const ev = card(id);
+  if (!ev) return false;
+  if (ev.date) w.game.date = { y: ev.date.y, m: ev.date.m, d: 1 };
+  fireEvent(w.ctx, ev);
+  const pe = w.game.pendingEvents.find((x) => x.eventId === id);
+  if (!pe) return false;
+  w.actions.chooseEventOption(pe.instanceId, i);
+  return !w.game.pendingEvents.some((x) => x.eventId === id);
+}
+const modOf = (t, id) => ((t && t.modifiers) || []).find((x) => x && x.id === id);
+const verdict = (g) => {
+  const row = (g.chronicle || []).filter((c) => c && c.kind === 'verdict').pop();
+  return (row && row.text) || String(g.result || 'nothing');
+};
+const war = (g, a, b) => (g.wars || []).find((w) => {
+  const s = (x) => (w.attackers || []).includes(x) ? 1 : (w.defenders || []).includes(x) ? 2 : 0;
+  return s(a) && s(b) && s(a) !== s(b);
+});
+const disband = (w, tag) => {
+  for (const id of Object.keys(w.game.armies)) if (w.game.armies[id].tag === tag) delete w.game.armies[id];
+};
+
+// ---------------------------------------------------------------------------
+console.log('== registered, in order, with two chairs ==');
+{
+  ok(!!era, 'the era registry carries 115ce');
+  const ids = ERAS.map((e) => e.bookmark.id);
+  ok(ids.indexOf('115ce') === ids.indexOf('66ce') + 1 && ids.indexOf('132ce') === ids.indexOf('115ce') + 1,
+    '  between the Great Revolt and Bar Kosiba (' + ids.join(' → ') + ')');
+  ok(BOOKMARK_115.playableTags.map((p) => p.tag).join() === 'LUK,ADI', 'Kirene and Adiabene are the chairs');
+  for (const t of ['LUK', 'ADI', 'ROM']) {
+    ok(!!campaignGuidance('115ce', t, { y: 115, m: 11 }), '  the outliner has guidance for ' + t);
+  }
+  ok(!!(QUARRELS && Object.values(QUARRELS).some((q) => q && q.id === 'zion_and_the_river'))
+    || !!(QUARRELS && QUARRELS.zion_and_the_river), 'the quarrel is Zion and the river');
+  const groups = eraIdeaGroupsFor(BOOKMARK_115, 'LUK', null) || [];
+  ok(groups.length > 0, 'and the chapter has idea groups of its own (' + groups.length + ')');
+  const own = era.events.filter((e) => /^ev115/.test(e.id));
+  ok(new Set(own.map((e) => e.id)).size === own.length && own.length >= 70,
+    'the chain is dense and its ids are its own (' + own.length + ' cards)');
+}
+
+console.log('== the state is called Kirene ==');
+{
+  const w = boot('LUK');
+  ok(w.game.tags.LUK.name === 'Kirene', 'at boot (' + w.game.tags.LUK.name + ')');
+  const mine = w.game.provinces.filter((p) => p && !p.impassable && p.owner === 'LUK').map((p) => p.canon || p.name).sort();
+  ok(mine.join() === 'Cyrene,Marmarica', 'holding the Five Cities and the road east (' + mine.join(', ') + ')');
+  const orphans = w.game.provinces.filter((p) => p && !p.impassable && p.owner && p.owner !== 'WASTE' && !w.game.tags[p.owner]);
+  ok(!orphans.length, 'and no province in the chapter belongs to a court that is not there'
+    + (orphans.length ? ': ' + orphans.map((p) => p.name + '/' + p.owner).slice(0, 6).join(', ') : ''));
+  ok(!card('ev_a_what_these_people_now_are').trigger(w.ctx), 'and nobody asks it what to do with its own conquered city');
+  const g0 = w.game.tags.LUK.govType;
+  ok(play(w, 'ev115_what_he_is_called', 0), 'the man in the column can be crowned');
+  ok(w.game.flags.lukuasCrowned === true && !w.game.flags.hostCouncilKept, '  one marker, not both');
+  ok(w.game.tags.LUK.name === 'Kirene' && w.game.tags.LUK.govType !== g0,
+    '  which changes the government (' + g0 + ' → ' + w.game.tags.LUK.govType + ') and not the name');
+}
+
+console.log('== Rome is fighting the wrong war ==');
+{
+  const w = boot('LUK');
+  const g = w.game;
+  ok(!!war(g, 'LUK', 'ROM') && !!war(g, 'ROM', 'PAR') && war(g, 'LUK', 'ROM') !== war(g, 'ROM', 'PAR'),
+    'two wars at boot, and they are two');
+  ok(war(g, 'LUK', 'ROM').noNegotiation === true, '  with no table until there is a different emperor');
+  ok(!!war(g, 'ROM', 'ADI'), 'Adiabene is in the eastern one beside its lord');
+  const m = modOf(g.tags.ROM, 'the_legions_are_on_the_tigris');
+  ok(!!m && m.months === 14, 'and Rome carries the counter: fourteen months, to Turbo\'s landing');
+  ok(play(w, 'ev115_turbo_lands', 0) && g.flags.turboLanded === true, 'the reckoning card lands');
+}
+
+console.log('== every fork writes one marker, whichever way it is answered ==');
+{
+  const era115 = CHAPTER_PATHS['115ce'] || Object.values(CHAPTER_PATHS).find((c) => c && c.id === '115ce');
+  ok(era115 && era115.forks.length === 7, 'seven forks');
+  for (const f of era115.forks) {
+    const markers = f.roads.map((r) => r.marker);
+    for (const entry of new Set(f.roads.map((r) => r.entry))) {
+      const ev = card(entry);
+      const seen = new Set();
+      let clean = true;
+      ev.options.forEach((o, i) => {
+        const w = boot(ev.forTag === 'ADI' ? 'ADI' : 'LUK');
+        play(w, entry, i);
+        const set = markers.filter((k) => w.game.flags[k]);
+        if (set.length > 1) clean = false;
+        set.forEach((k) => seen.add(k));
+      });
+      ok(clean, f.id + ': no answer writes two roads');
+      ok(seen.size >= 1, '  and it is reachable from ' + entry + ' (' + [...seen].join(', ') + ')');
+    }
+  }
+}
+
+console.log('== the name follows the ground, and so does the seat ==');
+{
+  const w = boot('LUK');
+  w.ctx.helpers.changeOwner(w.ctx, 'Leontopolis', 'LUK');
+  ok(play(w, 'ev115_where_the_host_stops', 1), 'the host can stop at the river');
+  ok(w.game.flags.riverKept === true && w.game.tags.LUK.name === 'Goshen', '  and is Goshen');
+  const seat = w.game.tags.LUK.movedCapital;
+  ok(!!seat && tagDef(w.ctx, 'LUK').capital === seat && w.ctx.prov(seat).owner === 'LUK',
+    '  with a seat in Egypt that the engine reads as the capital (' + seat + ')');
+
+  const z = boot('LUK');
+  z.ctx.helpers.changeOwner(z.ctx, 'Jerusalem', 'LUK');
+  ok(play(z, 'ev115_the_house_on_the_hill', 0), 'the host can govern from the hill');
+  ok(z.game.tags.LUK.name === 'Judaea' && tagDef(z.ctx, 'LUK').capital === 'Jerusalem',
+    '  and is Judaea, seated at Jerusalem');
+}
+
+console.log('== Hadrian\'s letter ends the war, less Alexandria ==');
+{
+  const w = boot('LUK');
+  w.ctx.prov('Alexandria').controller = 'LUK';
+  w.ctx.prov('Paraetonium').controller = 'LUK';
+  ok(play(w, 'ev115_hadrians_terms', 0), 'the letter can be signed');
+  ok(!war(w.game, 'LUK', 'ROM') && w.game.flags.hadrianTermsSigned === true, '  and it is peace');
+  ok(w.ctx.prov('Paraetonium').owner === 'LUK', '  on the ground we stand on');
+  ok(w.ctx.prov('Alexandria').owner === 'ROM' && w.ctx.prov('Alexandria').controller === 'ROM', '  less one city');
+}
+
+console.log('== the land answers, and a spent rising is struck off ==');
+{
+  const w = boot('ADI');
+  ok(play(w, 'ev115_letters_to_yavneh', 0) || !!w.game.tags.JUD, 'the sages can be asked');
+  const g = w.game;
+  if (g.flags.landRoseIn117) ok(!!g.tags.JUD && g.tags.JUD.alive !== false && !!war(g, 'JUD', 'ROM'), '  and Judaea is a state at war with Rome');
+  else ok(false, '  the land did not rise');
+  g.date = { y: 117, m: 6, d: 1 };
+  const down = card('ev115w_the_tumult_put_down');
+  ok(!down.trigger(w.ctx), 'a Kirene with ground and an army is not spent');
+  disband(w, 'LUK');
+  for (const p of g.provinces) if (p && p.owner === 'LUK') p.controller = 'ROM';
+  ok(down.trigger(w.ctx) === true, '  with neither, it is');
+  fireEvent(w.ctx, down);
+  for (const pe of [...g.pendingEvents]) w.actions.chooseEventOption(pe.instanceId, 0);
+  ok(w.ctx.prov('Cyrene').owner === 'ROM' && !war(g, 'LUK', 'ROM'), '  and the ground and the war both go');
+}
+
+console.log('== the House of 119 is a Temple that stands ==');
+{
+  const w = boot('LUK');
+  w.ctx.helpers.changeOwner(w.ctx, 'Jerusalem', 'LUK');
+  ok(!templeStands(w.ctx), 'nothing stands on the Mount in 115');
+  play(w, 'ev115_the_permit', 0);
+  ok(w.game.flags.houseRaised === true && !w.game.flags.houseStonesKept, 'whoever holds the hill needs no permit');
+  ok(!!templeStands(w.ctx), '  and every reader of the question agrees');
+}
+
+console.log('== the victory contract ==');
+{
+  const end = (tag, date, f) => {
+    const w = boot(tag);
+    if (f) f(w);
+    w.game.date = { d: 1, ...date };
+    BOOKMARK_115.checkVictory(w.ctx);
+    return w.game;
+  };
+  const jer = (w) => w.ctx.helpers.changeOwner(w.ctx, 'Jerusalem', 'LUK');
+  ok(end('LUK', { y: 116, m: 1 }).result == null, 'nothing is decided at the start');
+  ok(end('LUK', { y: 118, m: 12 }, jer).result == null, 'Jerusalem held in 118 is not yet held');
+  let g = end('LUK', { y: 119, m: 2 }, jer);
+  ok(g.result === 'win' && /Road Finished/.test(verdict(g)), 'Jerusalem in 119 is the road finished');
+  g = end('LUK', { y: 120, m: 2 }, (w) => ['Alexandria', 'Memphis', 'Leontopolis'].forEach((n) => w.ctx.helpers.changeOwner(w.ctx, n, 'LUK')));
+  ok(g.result === 'win' && /Egypt/.test(verdict(g)), 'the river in 120 is an altar in the land of Egypt');
+  g = end('LUK', { y: 117, m: 9 }, (w) => { disband(w, 'LUK'); for (const p of w.game.provinces) if (p && p.owner === 'LUK') p.controller = 'ROM'; });
+  ok(g.result === 'loss' && /Tumult/.test(verdict(g)), 'every district obeying Rome is the history that happened');
+  g = end('ADI', { y: 117, m: 4 }, (w) => { disband(w, 'ADI'); for (const p of w.game.provinces) if (p && p.owner === 'ADI') p.controller = 'ROM'; });
+  ok(g.result == null, 'an occupied Adiabene waits for the letter of 117');
+  g = end('ADI', { y: 117, m: 4 }, (w) => { for (const p of w.game.provinces) if (p && p.owner === 'ADI') w.ctx.helpers.changeOwner(w.ctx, p.canon || p.name, 'ROM'); });
+  ok(g.result === 'loss' && /Assyria/.test(verdict(g)), '  and an annexed one is the Province of Assyria');
+  g = end('ADI', { y: 124, m: 2 });
+  ok(g.result === 'win', 'a house still standing in 124 has won (' + g.resultScore + ')');
+}
+
+console.log('== every card, every option, in both chairs ==');
+{
+  let ran = 0; const stuck = [];
+  for (const tag of ['LUK', 'ADI']) {
+    for (const ev of era.events.filter((e) => /^ev115/.test(e.id))) {
+      if (ev.forTag !== 'both' && ev.forTag !== 'player' && ev.forTag !== tag) continue;
+      for (let i = 0; i < ev.options.length; i++) {
+        const w = boot(tag);
+        if (tag === 'LUK') w.ctx.helpers.changeOwner(w.ctx, 'Jerusalem', 'LUK');
+        fireEvent(w.ctx, ev);
+        const pe = w.game.pendingEvents.find((x) => x.eventId === ev.id);
+        if (!pe) continue; // a world card settled by its decider
+        w.actions.chooseEventOption(pe.instanceId, i);
+        ran++;
+        if (w.game.pendingEvents.some((x) => x.eventId === ev.id) && !(ev.options[i].when && !ev.options[i].when(w.ctx))) stuck.push(ev.id + ':' + i);
+      }
+    }
+  }
+  ok(ran > 150, ran + ' answers given');
+  ok(!stuck.length, 'and every one of them resolves' + (stuck.length ? ': ' + stuck.join(', ') : ''));
+  const ours = warnings.filter((x) => /115/.test(x));
+  ok(!ours.length, 'without a guarded body swallowing an error' + (ours.length ? ': ' + ours.slice(0, 4).join(' | ') : ''));
+}
+
+console.warn = realWarn;
+console.log(failures ? '\nsmoke222: ' + failures + ' FAIL' : '\nsmoke222: all green');
+process.exit(failures ? 1 : 0);

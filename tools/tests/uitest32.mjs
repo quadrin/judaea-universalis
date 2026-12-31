@@ -159,7 +159,7 @@ await solo.locator('#saves-panel [data-ref="close"]').click();
 
 console.log('== a campaign is written to the cloud once it is ==');
 ok(await acceptCloud(solo), 'the player accepts the endpoint for saves');
-await solo.locator('.ss-dot').nth(6).click();   // the Great Revolt (§268 moved it from 3)
+await solo.locator('.ss-dot').nth(5).click();   // the Great Revolt (§268 moved it from 3; 40 BCE left the track)
 await solo.waitForTimeout(500);
 await solo.locator('.bm-card.current').click();
 await solo.waitForSelector('.nation-card', { timeout: 60000 });

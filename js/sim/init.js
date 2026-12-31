@@ -881,6 +881,20 @@ export const simHelpers = {
       return true;
     } catch (e) { warnOnce('rebrandTag', 'rebrandTag failed', e); return false; }
   },
+  // A court that moves its seat (SPEC §320). The definition's capital is the
+  // city the chapter opened in; a host that marched away from it would go on
+  // rallying, growing and being released around a city it had left behind.
+  // `tagDef` reads `movedCapital`, so every consumer hears it at once.
+  moveCapital(ctx, tag, provName) {
+    try {
+      const t = ctx.game.tags[L(ctx, tag)];
+      const p = ctx.prov(provName);
+      if (!t || !p || p.impassable) return false;
+      t.movedCapital = p.canon || p.name;
+      t.dynamicCapital = t.movedCapital;
+      return true;
+    } catch (e) { warnOnce('moveCapital', 'moveCapital failed', e); return false; }
+  },
   // The years (SPEC §170): a content package may not import the sim, so the
   // generic pool reaches the climate cycle through here. `kind` is 'good' or
   // 'bad'; the return multiplies that event's monthly chance.
