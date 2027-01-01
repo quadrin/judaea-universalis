@@ -64,7 +64,7 @@ await host.locator('[data-ref="host"]').click();
 // index, and §268 moved 66 CE from 3 to 6 by seating three chapters in front
 // of it — the rest of this suite reads JUD and ROM off the booted game, so a
 // stale index here boots the Maccabean chapter and throws on a missing tag.
-await host.selectOption('[data-ref="bm"]', '6');
+await host.selectOption('[data-ref="bm"]', '5'); // the Great Revolt, 66 CE
 await host.locator('[data-ref="invite"]').click();
 await host.waitForFunction(() => {
   const ta = document.querySelector('[data-ref="invcode"]');
