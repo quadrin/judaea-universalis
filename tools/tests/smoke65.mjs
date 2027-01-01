@@ -251,6 +251,7 @@ console.log('== every new strand flag is one the content actually sets ==');
     + readFileSync(R + '/js/data/events_67bce.js', 'utf8')
     + readFileSync(R + '/js/data/events_40bce.js', 'utf8')
     + readFileSync(R + '/js/data/events_115ce.js', 'utf8')
+    + readFileSync(R + '/js/data/events_115ce_after.js', 'utf8')
     + readFileSync(R + '/js/data/events_132ce.js', 'utf8')
     + readFileSync(R + '/js/data/events_1948.js', 'utf8') + src;
   const orphans = STRANDS.filter((s2) =>

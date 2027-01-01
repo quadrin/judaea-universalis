@@ -1,4 +1,4 @@
-// Judaea Universalis — event chain: The Kitos War, 115–138 CE (SPEC §320).
+// Judaea Universalis — event chain: The Kitos War, 115–130 CE (SPEC §320).
 // Content package. Zero imports; every effect runs through ctx.helpers, every
 // effects() body is guarded so nothing can throw in the tick loop.
 //
@@ -770,7 +770,7 @@ export const EVENTS_115 = [
     major: true,
     trigger: safeTrigger('hill', (ctx) => alive(ctx, 'LUK') && controls(ctx, 'LUK', 'Jerusalem')),
     minYear: 116,
-    maxYear: 138,
+    maxYear: 166,
     aiOption: 0,
     historical: 'This did not happen. The Tenth Legion did keep its kilns and its camp on the western hill, '
       + 'and Rabbi Akiva\'s story of a fox coming out of the Holy of Holies belongs to this generation (b. Makkot 24b).',

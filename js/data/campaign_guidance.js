@@ -301,6 +301,11 @@ export const CAMPAIGN_GUIDANCE = {
         { y: 116, m: 6, label: 'Cyprus writes to ask whether this is one war' },
         { y: 117, m: 1, label: 'Marcius Turbo lands in Egypt with foot, horse and a fleet' },
         { y: 118, m: 3, label: 'Hadrian offers terms to whoever is still standing' },
+        { y: 130, m: 6, label: 'Hadrian comes to Jerusalem, and founds a city on it' },
+        { y: 143, m: 9, label: 'Babylonia and the Land fall out over the calendar' },
+        { y: 161, m: 10, label: 'Parthia crosses into Armenia, and both empires write' },
+        { y: 165, m: 10, label: 'The fiftieth year since the rising' },
+        { y: 166, m: 10, label: 'Something comes west with the army' },
       ],
     },
     ADI: {
@@ -315,6 +320,11 @@ export const CAMPAIGN_GUIDANCE = {
         { y: 116, m: 10, label: 'Mesopotamia rises behind the Emperor' },
         { y: 117, m: 10, label: 'Hadrian gives the East back' },
         { y: 124, m: 1, label: 'The verdict: the house judged on what it held' },
+        { y: 130, m: 6, label: 'Hadrian comes to Jerusalem, and founds a city on it' },
+        { y: 143, m: 9, label: 'Babylonia and the Land fall out over the calendar' },
+        { y: 161, m: 10, label: 'Parthia crosses into Armenia, and both empires write' },
+        { y: 165, m: 4, label: 'Roman boats again, on the other river' },
+        { y: 166, m: 10, label: 'Something comes west with the army' },
       ],
     },
     ROM: {

@@ -64,6 +64,8 @@ export const STRANDS = [
     blurb: 'Judaea rose with the dispersion, sixteen years early, and there was for a while a single front from Libya to the Tigris.' },
   { flag: 'houseRaised', era: '115 CE', name: 'Smoke on the Mount',
     blurb: 'The House was begun again forty-nine years after Titus, about the size of a large barn.' },
+  { flag: 'rodeIn161', era: '115 CE', name: 'Forty-Five Years Late',
+    blurb: 'When Parthia and Rome went to war again in 161 there was a Jewish state to choose a side, and it rode with the King of Kings.' },
   { flag: 'redemptionEra', era: '132 CE', name: 'The Years of the Redemption',
     blurb: 'The documents are dated by the Redemption of Israel: the state has made a claim it must now be able to keep.' },
   { flag: 'altarRaised', era: '132 CE', name: 'The Altar Raised',

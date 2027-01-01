@@ -127,7 +127,7 @@ export const EVENTS_115_WORLD = [
     major: true,
     trigger: safeTrigger('tumult', (ctx) => spent(ctx, 'LUK')),
     minYear: 116,
-    maxYear: 137,
+    maxYear: 166,
     aiOption: 0,
     historical: 'Complete by about August 117. Papyri list confiscated Jewish property for years afterwards (CPJ II '
       + '445, 448), and the festival at Oxyrhynchus was still being held in 199/200 (CPJ II 450).',
@@ -156,7 +156,7 @@ export const EVENTS_115_WORLD = [
     major: true,
     trigger: safeTrigger('land', (ctx) => spent(ctx, 'JUD')),
     minYear: 116,
-    maxYear: 138,
+    maxYear: 166,
     aiOption: 0,
     historical: 'Betar fell in the summer of 135, on the ninth of Av by tradition (m. Ta\'anit 4:6). In a world where '
       + 'the land rose in 116 there is no such date.',
@@ -769,10 +769,11 @@ export const EVENTS_115_WORLD = [
       + 'Antoninus Pius succeeded, and let the Jews circumcise their sons.',
     options: [{
       label: 'Where it thought it was going',
-      tooltip: 'Antoninus Pius becomes Emperor: Rome +1 stability and +15 legitimacy.',
+      tooltip: 'Antoninus Pius becomes Emperor: Rome +1 stability and +15 legitimacy, and for 22 years "The Man Who Never Left Italy": it seeks no new wars.',
       effects: guard('animula', (ctx, h) => {
         h.setRuler(ctx, 'ROM', { name: 'Antoninus Pius', title: 'Emperor', gov: 5, infl: 4, mar: 1, age: 51 });
         h.adjust(ctx, 'ROM', { stability: 1, legitimacy: 15 });
+        mod(ctx, 'ROM', 'the_man_who_never_left_italy', 'The Man Who Never Left Italy', { noOpportunisticWars: true }, 264);
         h.chronicle(ctx, 'era', 'Hadrian dies at Baiae, having written five lines to his soul. It is the last thing anybody will remember him for in Rome, and nowhere near the first in Judaea.');
       }),
     }],
