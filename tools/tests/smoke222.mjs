@@ -4,8 +4,8 @@
 //
 //   1. The state is KIRENE. Not a man's name, not a kind of government: the
 //      name changes only when the ground does, and crowning the man in the
-//      column changes the government and leaves the name alone. JUDAEA is a
-//      formable with requirements: no card makes this state Judaea. A Judaea
+//      column changes the government and leaves the name alone. GOSHEN and
+//      JUDAEA are formables with requirements: no card names the country. A Judaea
 //      that rises when it is asked is an ally from the first day.
 //   2. Rome is fighting the wrong war. Two wars at boot, a counter on Rome's
 //      own books, and both close when Trajan does.
@@ -166,12 +166,12 @@ console.log('== every fork writes one marker, whichever way it is answered ==');
   }
 }
 
-console.log('== the name follows the ground, and so does the seat ==');
+console.log('== no card names the country, though one can move the seat ==');
 {
   const w = boot('LUK');
   w.ctx.helpers.changeOwner(w.ctx, 'Leontopolis', 'LUK');
   ok(play(w, 'ev115_where_the_host_stops', 1), 'the host can stop at the river');
-  ok(w.game.flags.riverKept === true && w.game.tags.LUK.name === 'Goshen', '  and is Goshen');
+  ok(w.game.flags.riverKept === true && w.game.tags.LUK.name === 'Kirene', '  and is still Kirene');
   const seat = w.game.tags.LUK.movedCapital;
   ok(!!seat && tagDef(w.ctx, 'LUK').capital === seat && w.ctx.prov(seat).owner === 'LUK',
     '  with a seat in Egypt that the engine reads as the capital (' + seat + ')');
@@ -190,10 +190,10 @@ console.log('== the name follows the ground, and so does the seat ==');
       const pe = c.game.pendingEvents.find((x) => x.eventId === ev.id);
       if (pe) c.actions.chooseEventOption(pe.instanceId, i);
       const me = c.game.tags[c.game.playerTag];
-      if (c.game.playerTag !== 'LUK' || !me || me.name === 'Judaea') named.push(ev.id + ':' + i);
+      if (c.game.playerTag !== 'LUK' || !me || me.name !== 'Kirene') named.push(ev.id + ':' + i);
     }
   }
-  ok(!named.length, '  no answer to any card makes this state Judaea' + (named.length ? ': ' + named.join(', ') : ''));
+  ok(!named.length, '  no answer to any card changes the name' + (named.length ? ': ' + named.join(', ') : ''));
 }
 
 // A Kirene that has won: the hills, ten provinces, and a peace with everybody.
@@ -210,7 +210,53 @@ function won() {
   Object.assign(w.game.tags.LUK, { stability: 1, legitimacy: 50 });
   return w;
 }
-const decision = (w) => w.actions.getDecisions().find((d) => d.key === 'form_jud_luk');
+const decision = (w, key) => w.actions.getDecisions().find((d) => d.key === (key || 'form_jud_luk'));
+
+console.log('== Goshen is a formable, with requirements ==');
+{
+  const KEY = 'form_gsh_luk';
+  const delta = () => {
+    const w = boot('LUK');
+    own(w, 'LUK', ['Leontopolis', 'Athribis', 'Pelusium', 'Memphis', 'Paraetonium', 'Arsinoe']);
+    peace(w);
+    Object.assign(w.game.tags.LUK, { stability: 1, legitimacy: 50 });
+    return w;
+  };
+  ok(!!decision(boot('LUK'), KEY) && !decision(boot('LUK'), KEY).canEnact, 'it is in the panel from the first day, and not yet');
+  ok(!decision(boot('ADI'), KEY), '  and it is not Adiabene\'s to take');
+  ok(decision(delta(), KEY).canEnact, 'a Kirene that holds the eastern Delta at peace can take it');
+  for (const [what, spoil] of [
+    ['Memphis', (w) => { own(w, 'ROM', ['Memphis']); own(w, 'LUK', ['Oxyrhynchus']); }],
+    ['eight provinces', (w) => own(w, 'ROM', ['Arsinoe'])],
+    ['stability', (w) => { w.game.tags.LUK.stability = 0; }],
+    ['legitimacy', (w) => { w.game.tags.LUK.legitimacy = 49; }],
+    ['independence', (w) => { w.game.tags.LUK.overlord = 'PAR'; }],
+    ['peace', (w) => w.ctx.helpers.declareWar(w.ctx, 'ROM', 'LUK', 'Test')],
+  ]) {
+    const w = delta(); spoil(w);
+    ok(!decision(w, KEY).canEnact, '  but not without ' + what);
+  }
+  const w = delta();
+  const gov = w.game.tags.LUK.govType;
+  const missions = missionsFor(w.ctx, 'LUK').map((m) => m.id).join();
+  w.actions.enactDecision(KEY);
+  const g = w.game.tags.GSH;
+  ok(!!g && !w.game.tags.LUK && w.game.playerTag === 'GSH' && g.name === 'Goshen', 'the proclamation makes the state Goshen');
+  ok(tagDef(w.ctx, 'GSH').capital === 'Leontopolis' && g.govType === gov, '  seated at Leontopolis, under the same government');
+  ok(!!modOf(g, 'the_best_of_the_land') && !!modOf(g, 'an_altar_in_the_midst_of_egypt'), '  and it pays');
+  ok(missionsFor(w.ctx, 'GSH').map((m) => m.id).join() === missions, '  with its missions still its own');
+  ok(play(w, 'ev115_the_river_rises_for_us', 0) && !!modOf(g, 'the_gap_filled'), '  and the chapter\'s cards still find it');
+  ok(!!decision(w, 'form_mli_gsh') && !!decision(w, 'form_jud_gsh') && !decision(w, 'form_jud_gsh').canEnact, '  with Judaea and Israel still ahead of it');
+  own(w, 'GSH', ['Jerusalem', ...HILLS]);
+  peace(w);
+  Object.assign(g, { stability: 1, legitimacy: 50 });
+  w.actions.enactDecision('form_jud_gsh');
+  ok(w.game.playerTag === 'JUD' && w.ctx.helpers.livingTag(w.ctx, 'LUK') === 'JUD', '  and it can go on to become Judaea');
+  w.game.date = { y: 120, m: 2, d: 1 };
+  own(w, 'JUD', ['Alexandria']);
+  BOOKMARK_115.checkVictory(w.ctx);
+  ok(w.game.result === 'win', '  and the chapter still knows who won');
+}
 
 console.log('== Judaea is a formable, with requirements ==');
 {
@@ -236,7 +282,7 @@ console.log('== Judaea is a formable, with requirements ==');
   }
 
   const w = won();
-  play(w, 'ev115_where_the_host_stops', 1); // it was Goshen, seated in Egypt
+  play(w, 'ev115_where_the_host_stops', 1); // it was seated in Egypt
   const gov = w.game.tags.LUK.govType;
   const missions = missionsFor(w.ctx, 'LUK').map((m) => m.id).join();
   Object.assign(w.game.tags.LUK, { stability: 1, legitimacy: 50 });

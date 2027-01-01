@@ -1224,7 +1224,7 @@ export const CHAPTER_PATHS = Object.freeze([
             id: 'goshen', name: 'Goshen',
             marker: 'riverKept', entry: 'ev115_where_the_host_stops',
             terminal: 'ev115_the_river_rises_for_us',
-            note: 'SPEC §320. The Host stops on the Nile, moves its capital there, and is named for the last time Israel did.',
+            note: 'SPEC §320. The Host stops on the Nile and moves its capital there. Goshen itself is a formable, and wants the eastern Delta, Memphis and a peace.',
           }),
           Object.freeze({
             id: 'kirene', name: 'The Green Mountain',

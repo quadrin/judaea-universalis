@@ -189,6 +189,7 @@ export const DEFINES = {
     // (SPEC §129). It attacks because standing still is the one thing it
     // cannot afford.
     LUK: { aggression: 1.8, caution: 0.3 },
+    GSH: { aggression: 0.7, caution: 1.3 },
     // -- the Iron Age (SPEC §268). Missing tags default to {1, 1}. --
     // Assyria is the most aggressive court this game has ever seated and it
     // is not close: the annals are a year-by-year record of campaigning as
@@ -441,7 +442,7 @@ export const DEFINES = {
     ACH: 'republic', RHO: 'republic', CRT: 'republic', SYC: 'monarchy',
     TAR: 'republic', CYR: 'monarchy', MIL: 'republic', PRG: 'monarchy',
     BIT: 'monarchy', GLT: 'tribal',
-    MLI: 'monarchy', AIS: 'monarchy', UAR: 'republic', SAR: 'republic', LUK: 'monarchy',
+    MLI: 'monarchy', AIS: 'monarchy', UAR: 'republic', SAR: 'republic', LUK: 'monarchy', GSH: 'monarchy',
     // EPJ and KGJ inherit their existing government when formed (SPEC §250).
     // Keep both absent from GOV_OF so switchTagCore preserves govType.
     HEZ: 'theocracy', // wilayat al-faqih, and a shura that chooses successors
@@ -1291,6 +1292,13 @@ export const DEFINES = {
       name: 'Kirene', adj: 'Kirenean', color: [150, 92, 138], religion: 'judaism', culture: 'greek', capital: 'Cyrene',
       description: 'The rising of the Greek-speaking diaspora, under a king the Roman sources name twice and differently.',
       ideas: { moraleMult: 1.15, manpowerMult: 1.1, incomeMult: 0.8 },
+    },
+    // Goshen (SPEC §320): formable only, by a Kirene that stops on the Nile.
+    // No chapter seats it, and it keeps the government it forms with.
+    GSH: {
+      name: 'Goshen', adj: 'Goshenite', color: [66, 132, 104], religion: 'judaism', culture: 'greek', capital: 'Leontopolis',
+      description: 'A Jewish state on the eastern Delta, named for the last time Israel lived there and governed from the town where the priests of Onias kept an altar.',
+      ideas: { incomeMult: 1.1, manpowerMult: 1.05, moraleMult: 1.05 },
     },
     // ---- the political west (SPEC §173): the courts of the §160 ground ----
     // Every one exists because a political map in js/data/political_maps.js

@@ -28,8 +28,8 @@
 // THE DESIGN. The Host is an army before it is a country. A court with soldiers
 // in the field is alive whether or not it owns a province, so this chair may
 // abandon Cyrene and walk east, and the chapter's first real question is where
-// it stops. Judaea is not one of the answers to a card: it is proclaimed from
-// the Decisions panel, like every other crown (SPEC §22), by a state that holds it.
+// it stops. No card names the country: Goshen and Judaea are proclaimed from the
+// Decisions panel, like every other crown (SPEC §22), by a state that holds them.
 
 const _warned = new Set();
 function warnOnce(key, e) {
@@ -181,6 +181,7 @@ export const BOOKMARK_115 = {
       'Azotus': 'Ashdod', 'Ascalon': 'Ashkelon', 'Joppa': 'Yafo',
       'Lydda': 'Lod', 'Dora': 'Dor',
     },
+    GSH: 'LUK',
     JUD: 'LUK', // a Kirene that proclaims Judaea keeps the Egypt it renamed
     MLI: 'LUK',
   },
@@ -486,7 +487,8 @@ export const BOOKMARK_115 = {
         + 'line. Egypt lies at the end of the road with half its garrison gone. You have about a '
         + 'year before Trajan sends somebody serious. You need not keep Cyrene: this state lives as '
         + 'long as its army does. March for the Nile, for Jerusalem, or dig in. '
-        + 'A Kirene at peace in Jerusalem and the hills round it can proclaim itself Judaea.',
+        + 'At peace, a Kirene that holds the eastern Delta can become Goshen, and one that holds '
+        + 'Jerusalem and the hills round it can become Judaea.',
     },
     {
       tag: 'ADI',
