@@ -75,30 +75,6 @@ MAOZ = '''F4:1 C4:1 F4:1 Bb4:1 | A4:1 G4:1 F4:2 | C5:1 D5:1 G4:1 Bb4:1 | A4:1 G4
 MAOZ_C = '''F:3 Bb:1 | F:1 C:1 F:2 | F:1 Bb:1 C:2 | F:1 C:1 F:2 | F:3 Bb:1 | F:1 C:1 F:2 | F:2 C:1 G:1 | C:1 G:1 C:2 |
   F:2 Bb:1 C:1 | F:4 | F:1 C:1 Bb:1 F:1 | F:2 C:2 | F:4 | C:2 Gm:2 | F:2 Bb:1 C:1 | F:1 C:1 F:2'''
 
-# Shirat ha-Yam, the Song at the Sea: the Portuguese-Sephardi chant, first
-# transcribed by E. Aguilar for D. A. de Sola (London, 1857), as printed in
-# The Jewish Encyclopedia II (New York, 1902), p. 189, version C, verses 1-4.
-# Each verse is a line here; its pickup is the last beat of the line before.
-SHIRAT = {
-    'v1': 'B4:1.5 A4:.5 B4:.5 C5:.5 | B4:2 A4:.75 B4:.25 | C5:1.5 D5:.5 B4:.5 C5:.5 | A4:1.5 A4:.5 A4:.5 A4:.5 | '
-          'A4:.5 B4:.5 C5:.5 D5:.5 E5:.75 D5:.25 | D5:.75 C5:.25 B4:1 G4:1 | G4:.75 A4:.25 B4:1 A4:1 | G4:2 G4:.75 A4:.25',
-    'v1b': 'B4:1.5 A4:.5 B4:.5 C5:.5 | B4:2 A4:.5 B4:.5 | C5:2 B4:1 | A4:2 r:1 | '
-           'A4:.5 B4:.5 C5:.5 D5:.5 E5:.75 D5:.25 | D5:.75 C5:.25 B4:1 G4:1 | G4:.75 A4:.25 B4:1 A4:1 | G4:2 D5:1',
-    'v2': 'C5:1.5 D5:.5 B4:.5 C5:.5 | A4:2 D5:.25 D5:.25 C5:.5 | B4:1 G4:1 A4:1 | B4:2 A4:.5 A4:.5 | '
-          'A4:.5 B4:.5 C5:.5 D5:.5 E5:.75 D5:.25 | D5:.75 C5:.25 B4:.5 G4:.25 G4:.25 G4:.5 G4:.5 | '
-          'G4:.5 A4:.25 A4:.25 B4:1 A4:1 | G4:1 G4:1 D5:.5 D5:.5',
-    'v3': 'C5:1.5 D5:.5 B4:.5 C5:.5 | A4:2 D5:.5 D5:.5 | B4:1 G4:1 A4:1 | B4:2 G4:.75 A4:.25',
-    'v4': 'B4:.5 B4:.5 B4:.75 A4:.25 B4:.75 C5:.25 | B4:2 A4:.75 B4:.25 | C5:2 B4:1 | A4:2 A4:.5 A4:.5 | '
-          'A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 D5:.5 | D5:.75 C5:.25 B4:1 G4:.75 G4:.25 | G4:.75 A4:.25 B4:.5 B4:.5 A4:1 | G4:3',
-}
-SHIRAT_C = {
-    'v1': 'G:3 | G:3 | C:3 | D:3 | Am:3 | G:3 | G:2 D:1 | G:3',
-    'v1b': 'G:3 | G:3 | C:2 G:1 | D:3 | Am:3 | G:3 | G:2 D:1 | G:3',
-    'v2': 'C:3 | D:3 | G:1 Em:1 D:1 | G:3 | Am:3 | G:3 | G:2 D:1 | G:3',
-    'v3': 'C:3 | D:3 | G:1 Em:1 D:1 | G:3',
-    'v4': 'G:3 | G:3 | C:2 G:1 | D:3 | Am:3 | G:3 | G:2 D:1 | G:3',
-}
-
 # --------------------------------------------------------------- notation --
 STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -255,23 +231,23 @@ def perform(piece, out_dir):
 
 # --------------------------------------------------------- the arrangements --
 def tribulationes():
-    # A consort of viols under five voices; a plucked bass marks the ground,
-    # and a low brass takes the bass line from "quas passae sunt".
-    parts, seats = {}, {'cantus': (40, -0.22, 0), 'altus': (41, 0.2, 0), 'tenor': (41, -0.1, 1), 'quintus': (42, 0.28, 0), 'bassus': (42, 0.04, 0)}
-    beats = 0
-    for v, (viol, pan, gain) in seats.items():
-        voice = Part(52, pan, gain + 1, 0.3, breathe=True, lowcut=90)
-        bow = Part(viol, pan, gain - (7 if viol == 42 else 4), 0.22, breathe=True, lowcut=70)
-        beats = voice.line(TRIBULATIONES[v], 8, vel=78)
-        bow.line(TRIBULATIONES[v], 8, vel=70)
-        parts[v], parts[v + '-viol'] = voice, bow
-    pluck, sackbut = Part(24, 0.15, -7, 0.35, lowcut=60), Part(57, 0.2, -13, 0.5, breathe=True)
+    # No voices: a consort of viols has the five parts over a plucked bass.
+    # From "quas passae sunt" (bar 21) the winds double them, a part each.
+    parts = {}
+    seats = {'cantus': (40, -0.35, 2, 73, 0), 'altus': (41, 0.3, 2, 69, -1), 'tenor': (41, -0.15, 2, 71, -3),
+             'quintus': (42, 0.45, -3, 70, -4), 'bassus': (42, 0.05, 0, 57, -9)}
+    for v, (viol, pan, gain, wind, wgain) in seats.items():
+        bow = parts[v] = Part(viol, pan, gain, 0.34, breathe=True, lowcut=60)
+        beats = bow.line(TRIBULATIONES[v], 8, vel=80)
+        blown = parts[v + '-wind'] = Part(wind, -pan * 0.8, wgain, 0.38, breathe=True, lowcut=90)
+        for beat, ln, name in read(TRIBULATIONES[v], 8)[0]:
+            if beat >= 160:
+                blown.add(beat, ln, midi(name), 74)
+    oud = parts['oud'] = Part(24, 0.15, -2, 0.3)
     for beat, ln, name in read(TRIBULATIONES['bassus'], 8)[0]:
-        pluck.add(beat, ln, midi(name) - 12, 72)
-        if beat >= 164:
-            sackbut.add(beat, ln, midi(name), 62)
-    parts['pluck'], parts['sackbut'] = pluck, sackbut
-    return dict(id='tribulationes', title='Tribulationes civitatum', seed=1584, parts=parts, beats=beats, room=2.9, tail=3.5,
+        oud.add(beat, ln, midi(name) - 12, 74)
+        oud.add(beat, ln, midi(name), 62)
+    return dict(id='tribulationes', title='Tribulationes civitatum', seed=1584, parts=parts, beats=beats, room=2.6, tail=3.5,
                 tempo=[(0, 148), (160, 156), (232, 152), (248, 118), (256, 104), (999, 104)],
                 source='Palestrina, 1584; from the 1874 edition of his works, vol. IV')
 
@@ -346,54 +322,7 @@ def maoz_tzur():
                 source='Traditional; from The Jewish Encyclopedia VIII, 1904')
 
 
-def shirat_hayam():
-    # Horns call, the timbrels answer, and the verses gather the whole camp.
-    oud, reed = Part(24, -0.4, 2, 0.22), Part(69, 0.3, 5, 0.3, breathe=True, lowcut=160)
-    flute, kinnor = Part(73, 0.45, -3, 0.35, breathe=True, lowcut=220), Part(46, -0.55, -3, 0.3)
-    horn, brass = Part(60, -0.15, -2, 0.5, breathe=True), Part(57, 0.2, -6, 0.45, breathe=True)
-    choir, pad = Part(52, 0.05, -3, 0.5, breathe=True, lowcut=120), Part(48, 0.0, -9, 0.45, breathe=True, lowcut=140)
-    bass, hand = Part(32, 0.0, -3, 0.12, lowcut=35), Part(0, 0.12, -1, 0.25, bank=128, lowcut=50)
-    great = Part(116, -0.05, -5, 0.35, lowcut=35)
-    for k, oct_gain in [(0, 84), (-12, 78)]:
-        horn.line('G4:1.5 D5:1.5 | D5:3 | G4:.5 B4:.5 D5:2 | D5:2 r:1', 3, 0, oct_gain, shift=k)
-    at = 12
-    plan = [('v1', [(oud, 88, 0)], 1), ('v1b', [(reed, 86, 0), (oud, 70, 0)], 2), ('v2', [(flute, 88, 12), (reed, 74, 0), (kinnor, 76, 0)], 2),
-            ('v3', [(horn, 84, 0), (brass, 74, -12), (choir, 80, -12)], 3), ('v4', [(reed, 88, 0), (flute, 86, 12), (horn, 74, -12), (choir, 86, 0), (oud, 74, 0)], 3)]
-    # the pickup into the first verse
-    for bar in range(4):
-        hand.add(bar * 3, 0.4, 54, 54 + bar * 6)
-        for i in range(4):
-            hand.add(bar * 3 + 2 + i * 0.25, 0.2, 54, 40 + bar * 5 + i * 3)
-        great.add(bar * 3, 2, 40, 64 + bar * 4)
-    for verse, players, level in plan:
-        for part, vel, shift in players:
-            length = part.line(SHIRAT[verse], 3, at, vel, shift)
-        harmony(SHIRAT_C[verse], 3, at, bass=bass, strum=kinnor if level == 1 else oud if verse in ('v3',) else None,
-                pad=pad if level >= 2 else None, vel=68 + 5 * level)
-        for bar in range(int(length / 3)):
-            b = at + bar * 3
-            v = 56 + 9 * level
-            hits = [(0, 64, 8), (1, 62, -10), (1.5, 63, -4), (2, 62, -8), (2.5, 62, -16)]
-            for off, key, dv in hits:
-                hand.add(b + off, 0.4, key, v + dv)
-            if level >= 2:
-                for off in (1, 2):
-                    hand.add(b + off, 0.3, 54, 38 + 8 * level)
-            if level >= 3:
-                great.add(b, 2, 40, 70)
-        at += length
-    for part, keys in [(horn, [55, 62, 67]), (choir, [55, 59, 62, 67]), (pad, [59, 62, 67]), (bass, [43]), (oud, [43, 50, 55, 59, 62, 67])]:
-        for i, k in enumerate(keys):
-            part.add(at + (i * 0.06 if part is oud else 0), 4, k, 82)
-    great.add(at, 2, 38, 92)
-    hand.add(at, 1, 54, 74)
-    parts = dict(oud=oud, reed=reed, flute=flute, kinnor=kinnor, horn=horn, brass=brass, choir=choir, pad=pad, bass=bass, hand=hand, great=great)
-    return dict(id='shirat-hayam', title='Shirat ha-Yam', seed=1857, parts=parts, beats=at + 4, room=2.0, tail=2.8,
-                tempo=[(0, 104), (11, 104), (12, 116), (90, 120), (114, 120), (120, 92), (999, 92)],
-                source='Portuguese-Sephardi chant; from The Jewish Encyclopedia II, 1902')
-
-
-PIECES = {'tribulationes': tribulationes, 'maoz-tzur': maoz_tzur, 'shirat-hayam': shirat_hayam}
+PIECES = {'tribulationes': tribulationes, 'maoz-tzur': maoz_tzur}
 
 if __name__ == '__main__':
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'audio')
@@ -401,6 +330,5 @@ if __name__ == '__main__':
     lengths = {v: read(t, 8)[1] for v, t in TRIBULATIONES.items()}
     assert len(set(lengths.values())) == 1, lengths
     assert read(MAOZ, 4)[1] == read(MAOZ_C, 4)[1] == 64
-    assert all(read(SHIRAT[v], 3)[1] == read(SHIRAT_C[v], 3)[1] for v in SHIRAT)
     for pid in sys.argv[2:] or PIECES:
         perform(PIECES[pid](), out)

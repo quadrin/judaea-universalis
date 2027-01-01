@@ -483,15 +483,12 @@ export const RECORDINGS = [
   { id: 'mi-ymalel', title: 'Mi Y’malel', blurb: 'A shofar call opens this Hanukkah melody for reeds, flute, oud and hand drums.',
     ages: ['temple'], bookmarks: ['167bce', '67bce'], moods: ['war', 'battle'],
     recording: 'audio/mi-ymalel.mp3', duration: 61.86 },
-  // These three are rendered by tools/render_recordings.py, which holds their
+  // These two are rendered by tools/render_recordings.py, which holds their
   // notes and names the printed source of each (SPEC §321).
   { id: 'maoz-tzur', title: 'Ma’oz Tzur', blurb: 'The old Hanukkah hymn. Kinnor and flute light it; reeds, choir and hand drums take it up.',
     ages: ['temple'], bookmarks: ['167bce', '67bce'], moods: ['peace'],
     recording: 'audio/maoz-tzur.mp3', duration: 82.86 },
-  { id: 'shirat-hayam', title: 'Shirat ha-Yam', blurb: 'The Song at the Sea, to the old Portuguese-Sephardi chant: horns, timbrels and the whole camp.',
-    ages: ['temple'], bookmarks: ['167bce', '67bce'], moods: ['war', 'battle'],
-    recording: 'audio/shirat-hayam.mp3', duration: 67.42 },
-  { id: 'tribulationes', title: 'Tribulationes civitatum', blurb: '"We have heard of the tribulations of the cities." Palestrina’s motet of 1584, for five voices and viols.',
+  { id: 'tribulationes', title: 'Tribulationes civitatum', blurb: '"We have heard of the tribulations of the cities." Palestrina’s motet of 1584, played by viols, reeds, flute and oud.',
     ages: ['temple'], bookmarks: ['167bce', '67bce'], moods: ['war'],
     recording: 'audio/tribulationes.mp3', duration: 106.21 },
 ];
