@@ -236,6 +236,11 @@ export function tagDef(ctx, tag) {
   const base = (ctx && ctx.DEFINES && ctx.DEFINES.TAGS && ctx.DEFINES.TAGS[tag]) || null;
   const table = ctx && ctx.bookmark && ctx.bookmark.tagTweaks;
   const tweak = table && Object.prototype.hasOwnProperty.call(table, tag) ? table[tag] : null;
+  // A court that has moved its seat in play (SPEC §320) — the one part of its
+  // identity that is a fact about the campaign and not about the chapter.
+  const live = ctx && ctx.game && ctx.game.tags && ctx.game.tags[tag];
+  const moved = live && live.movedCapital;
+  if (moved) return { ...(base || {}), ...(tweak || {}), capital: moved };
   if (!tweak) return base || {};
   return { ...(base || {}), ...tweak };
 }

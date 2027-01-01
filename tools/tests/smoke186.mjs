@@ -16,7 +16,7 @@
 //
 // The check is over EVERY court in the table, not just the ones a bookmark
 // seats. The first cut was scoped to `activeTags` because two courts — the
-// Party of God and the Host of Lukuas — are raised mid-campaign by a card and
+// Party of God and Kirene — are raised mid-campaign by a card and
 // had never had emblems either; scoping around them would have written the
 // older gap into the contract as if it were intended. They are drawn now, so
 // the rule is the plain one: if a court can appear on a map, it has a flag.
@@ -66,9 +66,10 @@ console.log('== every court has an emblem ==');
   const bareSeated = [...seated].filter((t) => t !== 'WASTE' && !emblemOf(t)).sort();
   ok(!bareSeated.length, '  and every seated court carries art ('
     + (bareSeated.join(' ') || 'all of them') + ')');
-  // The two that arrive only by card, which the first cut of this suite had
-  // to exempt and no longer does.
-  ok(!seated.has('HEZ') && !seated.has('LUK'), '  HEZ and LUK are raised by a card, not seated');
+  // The one that arrives only by card. Kirene was the other until SPEC §320
+  // gave it a chapter; in 66 it is still raised by one.
+  ok(!seated.has('HEZ'), '  HEZ is raised by a card, not seated');
+  ok(seated.has('LUK'), '  LUK is seated, by the Kitos War');
   ok(!!emblemOf('HEZ') && !!emblemOf('LUK'), '  and are drawn all the same');
 }
 

@@ -202,6 +202,12 @@ const SEATS = {
   '66ce:ROM': { strict: 'senate', worldly: 'people', soldiers: 'legions' },
   '66ce:AGR': { strict: 'pious', worldly: 'stewards', soldiers: 'babylonians' },
   '66ce:ADI': { strict: 'proselytes', worldly: 'caravans', soldiers: 'riders' },
+  // The Host (SPEC §320): the priests of Onias keep the Law and the vessels,
+  // the archons of Cyrene keep the accounts, and the men on the road are the
+  // army and most of the population.
+  '115ce:LUK': { strict: 'oniads', worldly: 'settled', soldiers: 'marchers' },
+  '115ce:ROM': { strict: 'senate', worldly: 'people', soldiers: 'legions' },
+  '115ce:ADI': { strict: 'proselytes', worldly: 'caravans', soldiers: 'riders' },
   '132ce:JUD': { strict: 'sages', worldly: 'captains', soldiers: 'captains' },
   '132ce:ROM': { strict: 'senate', worldly: 'people', soldiers: 'legions' },
   '132ce:ADI': { strict: 'proselytes', worldly: 'caravans', soldiers: 'riders' },

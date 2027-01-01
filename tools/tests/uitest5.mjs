@@ -38,9 +38,8 @@ async function boot(ctxB) {
 console.log('== carousel ==');
 const ctxH = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const { page: host, errors: hostErrors } = await boot(ctxH);
-// Nine since SPEC §235 seated the rising against Gallus (v5.1 retired the
-// Kitos card; the stale eights were fixed in v5.4), twelve since SPEC §268
-// put the three Iron Age chapters in front of all of them.
+// Twelve: §268 put three Iron Age chapters in front, 40 BCE became a legacy
+// entry that is not on the track, and §320 seated the Kitos War.
 ok(await host.locator('.bm-card').count() === 12, 'all twelve chapters in the track');
 ok(await host.locator('.ss-arrow').count() === 2, 'prev/next arrows present');
 ok(await host.locator('.ss-dot').count() === 12, 'twelve dots');
@@ -53,7 +52,7 @@ ok(second.includes('Assyrian Flood'), 'arrow slides to 732 BCE');
 await host.keyboard.press('ArrowLeft');
 await host.waitForTimeout(450);
 ok(((await host.locator('.bm-card.current').textContent()) || '').includes('Kingdom Divided'), 'keyboard arrow slides back');
-await host.locator('.ss-dot').nth(6).click();
+await host.locator('.ss-dot').nth(5).click();
 await host.waitForTimeout(450);
 ok(((await host.locator('.bm-card.current').textContent()) || '').includes('Great Revolt'), 'dot jumps to 66 CE');
 
@@ -65,7 +64,7 @@ await host.locator('[data-ref="host"]').click();
 // index, and §268 moved 66 CE from 3 to 6 by seating three chapters in front
 // of it — the rest of this suite reads JUD and ROM off the booted game, so a
 // stale index here boots the Maccabean chapter and throws on a missing tag.
-await host.selectOption('[data-ref="bm"]', '6');
+await host.selectOption('[data-ref="bm"]', '5'); // the Great Revolt, 66 CE
 await host.locator('[data-ref="invite"]').click();
 await host.waitForFunction(() => {
   const ta = document.querySelector('[data-ref="invcode"]');

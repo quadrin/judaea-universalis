@@ -40,6 +40,7 @@ const SOURCES = {
     'events_40bce_bridge.js'],
   '66ce': ['events_66ce.js', 'events_66ce_world.js', 'events_66ce_after.js',
     'events_66ce_nation.js', 'events_66ce_settlement.js'],
+  '115ce': ['events_115ce.js', 'events_115ce_world.js', 'events_115ce_adiabene.js'],
   '132ce': ['events_132ce.js', 'events_132ce_faith.js', 'events_132ce_world.js',
     'events_132ce_west.js', 'events_132ce_galilee.js', 'events_132ce_redemption.js',
     'events_132ce_endure.js', 'events_132ce_house.js', 'events_132ce_kosiba.js'],

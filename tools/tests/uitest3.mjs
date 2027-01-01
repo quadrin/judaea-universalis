@@ -73,8 +73,8 @@ const expectedRosters = [
   ['JDH'],
   ['HAS'],
   ['HYR', 'ARI', 'ADI'],
-  ['HER', 'ATG', 'ADI'],
-  ['JUD', 'AGR', 'ADI'],
+  ['JUD', 'AGR', 'ADI'],   // (40 BCE is a legacy entry: loadable, not on the track)
+  ['LUK', 'ADI'],   // SPEC §320: the rising of Cyrene, and the Tigris bank
   ['JUD', 'ADI'],
   ['JUD'],          // SPEC §235, the rising against Gallus: one chair, and the
                     // Empire keeps a full court it is never offered
@@ -258,7 +258,7 @@ await page.close();
   await p2.goto('http://127.0.0.1:8613/', { waitUntil: 'networkidle' });
   await p2.evaluate(() => localStorage.clear());
   await p2.reload({ waitUntil: 'networkidle' });
-  await pickBookmark(p2, 'Judaean Civil War'); // 67 BCE
+  await pickBookmark(p2, 'Struggle for Judaea'); // 67 BCE
   await p2.waitForSelector('.nation-card');
   const nCards = await p2.locator('.nation-card').count();
   ok(nCards === 3, '67 BCE offers three playable courts: ' + nCards);

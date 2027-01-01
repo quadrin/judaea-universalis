@@ -95,7 +95,7 @@ function jewish(ctx, tag) {
 // unconditionally — the Samaritan High Priesthood is a continuous line and is
 // the SAM standard's whole constitution (§136). A Jewish realm has one while
 // the House stands: before the burning in 70, or after a chapter's own chain
-// has raised the altar again (`altarRaised` in 132, `altarRestored` in 614).
+// has raised the altar again (`houseRaised` in 115, `altarRaised` in 132, `altarRestored` in 614).
 // A modern state has none, and no year test would have said so on its own —
 // the flag does.
 export function templeStands(ctx) {
@@ -106,7 +106,7 @@ export function templeStands(ctx) {
   if (t.religion === 'samaritanism') return true;
   if (t.religion !== 'judaism' && t.religion !== 'yahwism') return false;
   const f = g.flags || {};
-  if (f.altarRaised || f.altarRestored || f.templeRededicated) return true;
+  if (f.altarRaised || f.altarRestored || f.houseRaised || f.templeRededicated) return true;
   if (f.templeBurned) return false;
   return num(g.date.y) < 70;
 }

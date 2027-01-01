@@ -641,6 +641,50 @@ const MAP_66 = deal({
 ]);
 
 // ---------------------------------------------------------------------------
+// 115 CE — Trajan's world, with the army at the wrong end of it.
+// Hadrian's map seventeen years early, and out here beyond the chapter's own
+// provinces the two are the same board: Dacia has been a province for nine
+// years, and what Trajan is adding this winter is Armenia and the Khabur, which
+// the bookmark's own owners table carries because this one does not reach them.
+// ---------------------------------------------------------------------------
+
+const MAP_115 = deal({
+  ROM: AFRICA_PUNIC.concat(AFRICA_NUMID, AFRICA_MASAESYLI, AFRICA_MOOR,
+    SPAIN_ALL, GAUL_ALL, ITALY_NORTH, ITALY_ISLES, BRITAIN,
+    DANUBE_ILLYRIA, DANUBE_PANNONIA, DANUBE_MOESIA, DANUBE_THRACE,
+    DACIA,                                     // provincia Dacia, 106
+    ['Naissus', 'Tomis', 'Tyras', 'Olbia']),   // Olbia under Roman protection, more or less
+  GRM: ['Garama'],
+  CAL: CALEDONIA, HIB: HIBERNIA,
+  SUE: ['Semnones', 'Boiohaemum'],
+  CHE: ['Teutoburgium'], CHA: ['Chatti'], FRS: ['Frisia'],
+  CIM: ['Cimbria', 'Selandia'], SCN: ['Scandia'], GOT: ['Gothiscandza'], AES: ['Aestii'],
+  BOS: PONTIC_GREEK,                           // Sauromates I, who has Trajan's portrait on his gold
+  SCY: ['Tauria', 'Scythia'],
+  SRM: STEPPE_FAR,                             // the Iazyges and Roxolani, Trajan's unfinished business
+  VEN: ['Venedia'],
+  // -- the east and south (SPEC §205): as 132 deals it.
+  PAR: IRAN_SE.concat(IRAN_NE, IRAN_PARTHYENE),
+  SAK: IRAN_SAKASTAN.concat(IRAN_MAKRAN),
+  CHO: ['Chorasmia'],
+  KSH: NUBIA_NILE,                             // the late kingdom, still building pyramids
+  AXM: AKSUM_CORE,
+  HMY: YEMEN_HIMYAR.concat(YEMEN_SABA),
+  HDR: HADRAMAWT,
+  OMA: OMAN_CELLS,
+  WASTE: ['Gaetulia', 'Borysthenia', 'Rha', 'Hyperborea', 'Ripaea',
+    ...OXUS_STEPPE, ...ARABIA_INNER, ...HORN_PORTS, ...HORN_INTERIOR,
+    'Blemmyae', ...SAHEL, ...GUINEA_W],
+}, [
+  'Colonia Agrippina', 'Mogontiacum', 'Argentorate', 'Batavia',
+  'Britannia',                                 // no Wall yet: the line is a road and some forts
+  ...DANUBE_PANNONIA, ...DANUBE_MOESIA, ...DACIA, // Dacia is the salient the legions hold
+  'Tomis', 'Tyras', 'Olbia',
+  'Atlas',                                     // Mauretania will rise the year Hadrian takes the purple
+  ...IRAN_NE,                                  // the Kushan marches now
+]);
+
+// ---------------------------------------------------------------------------
 // 132 CE — Hadrian's world, the year Bar Kokhba rises.
 // The same empire one conquest wider: Dacia has been two provinces and a
 // bridge since Trajan burned Sarmizegetusa in 106. The Wall is four years
@@ -1146,6 +1190,7 @@ export const POLITICAL_MAPS = {
   '67bce': MAP_67,
   '40bce': MAP_40,
   '66ce': MAP_66,
+  '115ce': MAP_115,
   '132ce': MAP_132,
   '351ce': MAP_351,
   '529ce': MAP_529,

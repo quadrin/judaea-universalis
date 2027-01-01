@@ -58,7 +58,7 @@ function boot(eraId, tag, seed) {
 // The chairs the chapters are written around: one playable tag each.
 const CHAIRS = [
   ['167bce', 'HAS'], ['67bce', 'HYR'], ['40bce', 'HER'], ['66ce', 'JUD'],
-  ['132ce', 'JUD'], ['351ce', 'JUD'], ['529ce', 'SAM'], ['614ce', 'JUD'],
+  ['115ce', 'LUK'], ['132ce', 'JUD'], ['351ce', 'JUD'], ['529ce', 'SAM'], ['614ce', 'JUD'],
   ['1948ce', 'ISR'],
 ];
 

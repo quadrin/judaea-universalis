@@ -423,6 +423,48 @@ export const ERA_IDEA_GROUPS = {
     ],
   },
 
+  // ---- 115 CE, The Kitos War -----------------------------------------------
+  the_long_march: {
+    name: 'The Long March', icon: 'horseshoe', point: 'mar',
+    unlock: { ladder: 'mar', level: 5 },
+    desc: 'Nine hundred miles of desert road with families in the column: an army that can do that can do most things.',
+    tiers: [
+      { name: 'Wells Before Walls', desc: 'Every stage planned from water to water: −10% army maintenance.', effects: { maintMult: 0.9 } },
+      { name: 'The Column Closes Up', desc: 'Stragglers are fetched and the files kept: +15% reinforcement speed.', effects: { reinforceMult: 1.15 } },
+      { name: 'Farmers No Longer', desc: 'What is left after the desert is soldiers: +5% discipline.', effects: { disciplineMult: 1.05 } },
+    ],
+  },
+  the_chora_assessed: {
+    name: 'The Countryside Assessed', icon: 'granary', point: 'gov',
+    unlock: { ladder: 'gov', level: 6 },
+    desc: 'The Ptolemies counted every goose in Egypt, and the registers are still in the village offices.',
+    tiers: [
+      { name: 'The Registers Captured', desc: 'Nobody has to be asked what they owe: +8% income.', effects: { incomeMult: 1.08 } },
+      { name: 'The Village Scribes Retained', desc: 'The same clerks, under another seal: −8% cost of governing.', effects: { adminMult: 0.92 } },
+      { name: 'The Dikes Kept', desc: 'Whoever keeps the canals is the government: +10% town growth.', effects: { growthMult: 1.1 } },
+    ],
+  },
+  the_four_shores: {
+    name: 'The Four Shores', icon: 'anchor', point: 'infl',
+    unlock: { ladder: 'infl', level: 6 },
+    desc: 'Libya, Egypt, Cyprus, the Tigris: four risings that have never met, and a great many small boats.',
+    tiers: [
+      { name: 'Letters Between Harbors', desc: 'The prayer-houses pass the mail: +10% trade.', effects: { tradeMult: 1.1 } },
+      { name: 'A Bed in Every Port', desc: 'Volunteers arrive who were never sent for: +8% manpower.', effects: { manpowerMult: 1.08 } },
+      { name: 'One Fast Day', desc: 'Four shores keep the same fast on the same day: +0.15 legitimacy a month.', effects: { legitimacyAdd: 0.15 } },
+    ],
+  },
+  altar_in_egypt: {
+    name: 'An Altar in the Land of Egypt', icon: 'altar', point: 'gov',
+    unlock: { ladder: 'gov', level: 7 },
+    desc: 'Isaiah 19:19, and two hundred and eighty years of argument about whether Onias had read it correctly.',
+    tiers: [
+      { name: 'The Genealogies Read', desc: 'A priesthood that can prove itself: +0.15 legitimacy a month.', effects: { legitimacyAdd: 0.15 } },
+      { name: 'The Garrison Villages', desc: 'The land of Onias was always a military colony: +8% manpower.', effects: { manpowerMult: 1.08 } },
+      { name: 'Two Houses, One Law', desc: 'An uneasy peace with the sages: −0.5 unrest everywhere.', effects: { unrestAll: -0.5 } },
+    ],
+  },
+
   // ---- 132 CE, The Bar Kokhba Revolt --------------------------------------
   method_of_the_caves: {
     name: 'The Method of the Caves', icon: 'mountain', point: 'mar',
@@ -954,6 +996,11 @@ export const ERA_IDEAS_BY_BOOKMARK = {
     JUD: ['fourth_philosophy', 'treasury_of_the_house', 'walls_of_jerusalem', 'nation_in_arms'],
     ROM: ['grain_of_egypt', 'client_kings_managed', 'flavian_method'],
     AGR: ['herodian_purse', 'kings_advocacy', 'babylonian_horse'],
+    ADI: ['proselyte_crown', 'gulf_road_custom', 'riders_of_arbela'],
+  },
+  '115ce': {
+    LUK: ['the_long_march', 'the_chora_assessed', 'the_four_shores', 'altar_in_egypt'],
+    ROM: ['hadrians_peace', 'grain_of_egypt', 'expedita_army'],
     ADI: ['proselyte_crown', 'gulf_road_custom', 'riders_of_arbela'],
   },
   '132ce': {

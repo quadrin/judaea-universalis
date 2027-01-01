@@ -89,6 +89,13 @@ export const ESTATE_GROUND = {
   magi: { base: 26, rural: 24, hills: 18, alien: 14, capital: 10, trade: -10 },
   caravans: { base: 26, trade: 30, city: 20, dev: 14, desert: 10, rural: -14 },
   riders: { base: 26, rural: 22, fort: 18, hills: 14, dev: 8, city: -10 },
+  // The Host out of Cyrene (SPEC §320). The Marchers are the camp and the
+  // desert road, and thin wherever people have lived in one house for a
+  // generation; the Settled Houses are exactly that; the House of Onias is a
+  // priesthood with a town, strongest among its own.
+  marchers: { base: 28, desert: 22, rural: 16, fort: 14, faith: 10, city: -14, dev: -8 },
+  settled: { base: 28, city: 24, dev: 20, trade: 16, hills: 10, desert: -14 },
+  oniads: { base: 26, faith: 26, holy: 18, capital: 14, rural: 8, trade: -12 },
   // The court at Zafar (SPEC §208). The garrison holds the capital and the
   // conquest's coast — `alien` because with the covenant on the crown the
   // Christian harbors are exactly where the negus' party is at home. The

@@ -6285,7 +6285,7 @@ period actually put to a Jewish state was never *whether to rise*. It was
 whether to join somebody else's rising — and a game that renders the rising as
 the player's own war cannot ask it.
 
-**The rising is now a state.** `LUK`, the Host of Lukuas, secedes from Rome
+**The rising is now a state.** `LUK`, called Kirene, secedes from Rome
 with its own colour, its own king and its own war, on every road and whatever
 Judaea decides. It is Jewish and Greek-speaking, and that pairing is the
 argument: a player who joins this war is allying with a foreign power that
@@ -19212,7 +19212,7 @@ Marduk's spade, the sign that stands for the god on every boundary stone in
 Babylonia. The dragon is better history and the spade is better at 22px.
 
 **And the two the sweep missed.** `HEZ` and `LUK` are in no bookmark's
-`activeTags` — the Party of God and the Host of Lukuas are raised
+`activeTags` — the Party of God and Kirene are raised
 mid-campaign by a card — so a check scoped to seated courts stepped over both,
 and both had been bare far longer than the Iron Age twenty-one. They are drawn
 now: for Cyrene the broken column and the diadem, which are the two halves of
@@ -22668,3 +22668,78 @@ similar. The inline script in `index.html` also listens for a script error
 (in the capture phase, on `window`). When one comes before the start screen,
 the bar turns red, stops, and tells the player to allow the site in their
 blocker and reload.
+
+## §320 — The Kitos War, 115 CE
+
+The chapter between the Great Revolt and Bar Kosiba: the rising of the Jews of
+Cyrenaica, Egypt, Cyprus and Mesopotamia while Trajan was at war with Parthia.
+Content lives in `bookmark_115ce.js` and five event files (`events_115ce.js`,
+`_world`, `_adiabene`, `_years`, `_neighbours`); `compendium.js` pairs them.
+It runs from the first of October 115 to 138, and undated cards retire after
+that.
+
+An older 115 chapter was retired in §50 because it was a diaspora revolt inside
+a "Judaea vs Rome" frame. This one shares its id and nothing else: the player
+is the diaspora, and Judaea is a card in September 116.
+
+### The state is Kirene
+
+The tag is `LUK`; the name is **Kirene**. A country is not called after one
+man, a constitution or a stage of a revolt, so neither Lukuas nor the Host nor a
+council is the name. Two events change it, and both follow ground:
+
+| Fork answer | Name | Seat |
+|---|---|---|
+| The host stops at the river | Goshen | Leontopolis, or the first Egyptian district held |
+| The host governs from Jerusalem | Judaea | Jerusalem |
+
+Crowning the man Eusebius calls a king changes the government only.
+
+### Two wars and a counter
+
+Rome opens at war with Parthia (and Adiabene, its client) and with Kirene. Both
+wars have no peace table. `the_legions_are_on_the_tigris` holds Rome's
+recruiting down and its AI passive for fourteen months, the time it took
+Marcius Turbo to reach Egypt. The eastern war closes with Trajan's death and
+Hadrian's withdrawal in autumn 117. Hadrian offers Kirene terms in March 118, if any
+district still obeys it: peace on the ground held, less Alexandria.
+
+### Forks
+
+`what_he_is_called`, `the_greek_cities`, `where_the_host_stops`,
+`does_the_land_answer`, `hadrians_terms`, `the_permit`,
+`the_bridge_on_the_tigris` (Adiabene). Each road has its own marker flag, a
+terminal card, and lines in `sim/doctrine.js` and `sim/divergence.js`. If the
+land rises in 116, Judaea secedes as `JUD` and Bar Kosiba's card in 132 reads
+the difference.
+
+### Endings
+
+- **Kirene**: Jerusalem held in 119; Alexandria, Memphis and Leontopolis held
+  in 120; or three districts, sovereign and at peace, in 124. It loses when no
+  district obeys it and it has no army. Occupied ground does not count.
+- **Adiabene**: standing in 124. It loses only when it OWNS nothing: Trajan
+  occupied the country and Hadrian gave it back, so occupation is survivable.
+
+A Kirene or Judaea the player does not hold, at war with Rome, with no obeying
+district and no army, is removed by a world card (`ev115w_the_tumult_put_down`,
+`ev115w_the_land_put_down`) rather than left at war for twenty years.
+
+### Mission columns
+
+A column is a chain (`mission_graph.js`). The domestic band therefore sits
+under tasks every road can finish, the march runs in map order in its own
+column, and nodes only one road can earn are last.
+
+### Engine
+
+- `helpers.moveCapital(ctx, tag, province)` records `movedCapital` on the tag;
+  `tagDef` and the nation panel read it. It is saved with the game.
+- `sacred.templeStands` accepts `houseRaised`: the House built under Hadrian's
+  permit in 119.
+
+What is invented is marked in each card's historical note. The war, its shores,
+Turbo, Quietus and the destruction at Cyrene and Salamis are attested; Kirene as
+a state, Hadrian's letter to it and a House finished in 119 are not.
+
+- **Regression contract**: `smoke222.mjs`.

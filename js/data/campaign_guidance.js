@@ -288,6 +288,48 @@ export const CAMPAIGN_GUIDANCE = {
       ],
     },
   },
+  '115ce': {
+    LUK: {
+      system: 'An army that is looking for its country',
+      opening: [
+        'You have about a year before Rome sends a real army. Spend it moving, not building.',
+        'The road is Cyrene, Marmarica, Paraetonium, Alexandria. Take Paraetonium first: its wells feed the march.',
+        'You may lose Cyrene and live. This state survives as long as its army or one province does.',
+      ],
+      clocks: [
+        { y: 116, m: 3, label: 'The Land of Onias rises in the eastern Delta' },
+        { y: 116, m: 6, label: 'Cyprus writes to ask whether this is one war' },
+        { y: 117, m: 1, label: 'Marcius Turbo lands in Egypt with foot, horse and a fleet' },
+        { y: 118, m: 3, label: 'Hadrian offers terms to whoever is still standing' },
+      ],
+    },
+    ADI: {
+      system: 'The house in front of the bridge',
+      opening: [
+        'Trajan crosses the Tigris in April 116. Spend the winter on men, walls and hidden silver.',
+        'Hold the bank and you fight the main Roman army; bow and you live, with a new overlord and an old grudge.',
+        'Whatever you choose, be standing in the autumn: everything Trajan took will rise at once.',
+      ],
+      clocks: [
+        { y: 116, m: 4, label: 'The boats reach the water — hold the bank, or bow' },
+        { y: 116, m: 10, label: 'Mesopotamia rises behind the Emperor' },
+        { y: 117, m: 10, label: 'Hadrian gives the East back' },
+        { y: 124, m: 1, label: 'The verdict: the house judged on what it held' },
+      ],
+    },
+    ROM: {
+      system: 'Two wars, and one army',
+      opening: [
+        'The army is on the Tigris and the bread is on the Nile. Hold Alexandria until Turbo can reach it.',
+        'Keep the garrisons concentrated: a cohort in every village is a cohort lost in every village.',
+        'Finish the East before the East finishes the treasury.',
+      ],
+      clocks: [
+        { y: 117, m: 1, label: 'Marcius Turbo is given a fleet and Egypt' },
+        { y: 117, m: 8, label: 'Trajan dies at Selinus' },
+      ],
+    },
+  },
   '132ce': {
     JUD: {
       system: 'Prepared revolt and underground survival',

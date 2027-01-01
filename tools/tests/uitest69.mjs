@@ -36,7 +36,7 @@ try {
     };
     buildStartScreen(document.getElementById('start-screen'), DEFINES, PLAYABLE_ERAS.map(e => e.bookmark), () => {});
   });
-  assert.equal(await page.locator('.ss-dot').count(), 11);
+  assert.equal(await page.locator('.ss-dot').count(), 12);
   assert.equal(await page.locator('.ss-dot[aria-label="Herod\'s Rise"]').count(), 0);
   assert.equal(await page.locator('.ss-dot[aria-label="The Struggle for Judaea"]').count(), 1);
   await page.evaluate(() => document.getElementById('start-screen').remove());
@@ -45,7 +45,7 @@ try {
     assert((await page.locator('[data-ref^="chapterStrategyBlock_"]:visible').count()) > 0, id);
     assert.equal(await page.locator('[data-cs-act]').count(), await page.evaluate(() => window.chapterTest.actions.getChapterStrategy().actions.length), id + ': every action has exactly one contextual home');
   }
-  console.log('PASS eleven visible bookmarks, merged succession card and all chapter menus including legacy saves');
+  console.log('PASS twelve visible bookmarks, merged succession card and all chapter menus including legacy saves');
   await page.evaluate(() => window.loadChapter('931bce'));
   assert.equal(await page.locator('#nation-panel > [data-tab="missions"] [data-cs-act]').count(), 0, 'Missions contains no executable chapter actions');
   const info = page.locator('details[data-cs-info="direct_rule"]');

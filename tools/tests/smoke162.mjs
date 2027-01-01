@@ -1,6 +1,6 @@
 // Headless regression — SPEC §241: the other side of the line.
 //
-// Nine more packages, ninety-seven dated cards, about the courts a courier can
+// Ten more packages, a hundred and eight dated cards, about the courts a courier can
 // reach in three days. Structurally this is §240's sibling and it inherits
 // §240's failure modes, so smoke161's shape is repeated here — plus the two
 // that only appear once a second section exists over the same chapters:
@@ -47,6 +47,7 @@ const PACKAGES = [
   ['67bce', 'events_67bce_neighbours.js', 'EVENTS_67_NEIGHBOURS', 'ev67n_', -25],
   ['40bce', 'events_40bce_neighbours.js', 'EVENTS_40_NEIGHBOURS', 'ev40n_', 66],
   ['66ce', 'events_66ce_neighbours.js', 'EVENTS_66_NEIGHBOURS', 'ev66n_', 132],
+  ['115ce', 'events_115ce_neighbours.js', 'EVENTS_115_NEIGHBOURS', 'ev115n_', 138],
   ['132ce', 'events_132ce_neighbours.js', 'EVENTS_132_NEIGHBOURS', 'ev132n_', 435],
   ['351ce', 'events_351ce_neighbours.js', 'EVENTS_351_NEIGHBOURS', 'ev351n_', 439],
   ['529ce', 'events_529ce_neighbours.js', 'EVENTS_529_NEIGHBOURS', 'ev529n_', 614],
@@ -67,6 +68,8 @@ const CHAPTER_FILES = {
     'events_40bce_years', 'events_40bce_neighbours'],
   '66ce': ['events_66ce', 'events_66ce_world', 'events_66ce_after', 'events_66ce_nation',
     'events_66ce_settlement', 'events_66ce_years', 'events_66ce_neighbours'],
+  '115ce': ['events_115ce', 'events_115ce_world', 'events_115ce_adiabene', 'events_115ce_years',
+    'events_115ce_neighbours'],
   '132ce': ['events_132ce', 'events_132ce_faith', 'events_132ce_world', 'events_132ce_west',
     'events_132ce_galilee', 'events_132ce_redemption', 'events_132ce_endure', 'events_132ce_house',
     'events_132ce_kosiba', 'events_132ce_years', 'events_132ce_neighbours'],
@@ -104,7 +107,7 @@ function boot(id, tag) {
 }
 
 // ---------------------------------------------------------------------------
-console.log('== nine packages, each registered once, in its own chapter ==');
+console.log('== ten packages, each registered once, in its own chapter ==');
 {
   let total = 0;
   for (const [id, , exp, prefix] of PACKAGES) {
@@ -120,7 +123,7 @@ console.log('== nine packages, each registered once, in its own chapter ==');
       .filter((e) => e.events.some((c) => c && typeof c.id === 'string' && c.id.startsWith(prefix)));
     ok(!elsewhere.length, '  and in no other chapter');
   }
-  ok(total === 97, 'ninety-seven cards across the nine (' + total + ')');
+  ok(total === 108, 'a hundred and eight cards across the ten (' + total + ')');
 }
 
 // ---------------------------------------------------------------------------

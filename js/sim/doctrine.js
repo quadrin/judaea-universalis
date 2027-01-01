@@ -175,6 +175,21 @@ export const FLAG_AXES = {
   ],
   secondPeace: [{ axis: 'conquest', d: -2, text: 'What existed was recognized — at a price.' }],
 
+  // ── 115 CE: the Host out of Cyrene, and where it stopped (SPEC §320) ─────
+  lukuasCrowned: [{ axis: 'authority', d: 2, text: 'The Host was given a king, by acclamation, out of its own ranks.' }],
+  hostCouncilKept: [{ axis: 'authority', d: -2, text: 'The archons went on signing, and the captain went on taking orders.' }],
+  templesThrownDown: [{ axis: 'zeal', d: 2, text: 'The temples of Cyrene were pulled down.' }],
+  templesSpared: [{ axis: 'zeal', d: -2, text: 'The temples of Cyrene were left standing.' }],
+  roadToZion: [{ axis: 'conquest', d: 2, text: 'The Host went on to Jerusalem.' }],
+  riverKept: [{ axis: 'zeal', d: -1, text: 'The Host settled on the Nile, against three verses.' }],
+  greenMountainKept: [{ axis: 'conquest', d: -2, text: 'The Host went home, and stopped the wells behind it.' }],
+  landRoseIn117: [{ axis: 'zeal', d: 2, text: 'The land was asked to rise, and rose.' }],
+  landKeptQuiet: [{ axis: 'zeal', d: -1, text: 'The land was kept out of the war of the dispersion.' }],
+  hadrianTermsSigned: [{ axis: 'conquest', d: -1, text: 'Hadrian\'s terms were signed.' }],
+  hadrianTermsRefused: [{ axis: 'conquest', d: 2, text: 'Hadrian\'s letter went back unsigned.' }],
+  houseRaised: [{ axis: 'zeal', d: 2, text: 'The House was begun again, without a permit.' }],
+  houseStonesKept: [{ axis: 'zeal', d: -1, text: 'The permit was withdrawn, and the stones were kept.' }],
+
   // ── 132 CE: Bar Kokhba, and the state that governed ──────────────────────
   messianicClaim: [
     { axis: 'zeal', d: 2, text: 'The name was embraced: Bar Kokhba, the Star.' },

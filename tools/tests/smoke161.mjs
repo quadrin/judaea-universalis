@@ -1,8 +1,8 @@
 // Headless regression — SPEC §240: the decades the chain skips.
 //
-// Nine packages, one per chapter, a hundred and twelve dated cards seated
+// Ten packages, one per chapter, a hundred and twenty-six dated cards seated
 // where each chain is thinnest. Nothing here is clever — which is exactly why
-// it needs a suite, because a hundred and twelve cards of content fail
+// it needs a suite, because that many cards of content fail
 // silently in ways a chapter-shaped feature does not:
 //
 //   1. A package registered in the wrong chapter, or registered twice, or not
@@ -47,6 +47,7 @@ const PACKAGES = [
   ['67bce', 'events_67bce_years.js', 'EVENTS_67_YEARS', 'ev67y_', -20],
   ['40bce', 'events_40bce_years.js', 'EVENTS_40_YEARS', 'ev40y_', 66],
   ['66ce', 'events_66ce_years.js', 'EVENTS_66_YEARS', 'ev66y_', 132],
+  ['115ce', 'events_115ce_years.js', 'EVENTS_115_YEARS', 'ev115y_', 138],
   ['132ce', 'events_132ce_years.js', 'EVENTS_132_YEARS', 'ev132y_', 430],
   ['351ce', 'events_351ce_years.js', 'EVENTS_351_YEARS', 'ev351y_', 439],
   ['529ce', 'events_529ce_years.js', 'EVENTS_529_YEARS', 'ev529y_', 614],
@@ -77,7 +78,7 @@ function boot(id, tag) {
 }
 
 // ---------------------------------------------------------------------------
-console.log('== nine packages, each registered once, in its own chapter ==');
+console.log('== ten packages, each registered once, in its own chapter ==');
 {
   let total = 0;
   for (const [id, , exp, prefix] of PACKAGES) {
@@ -96,7 +97,7 @@ console.log('== nine packages, each registered once, in its own chapter ==');
     ok(!elsewhere.length, '  and in no other chapter'
       + (elsewhere.length ? ' (' + elsewhere.map((e) => e.bookmark.id).join(', ') + ')' : ''));
   }
-  ok(total === 112, 'a hundred and twelve cards across the nine (' + total + ')');
+  ok(total === 126, 'a hundred and twenty-six cards across the ten (' + total + ')');
 }
 
 // ---------------------------------------------------------------------------

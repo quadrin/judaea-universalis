@@ -50,7 +50,7 @@ console.log('== the ask book is complete and well-formed ==');
   // Every party every bookmark seats has its OWN words — the fallback is for
   // chapters not yet written, not for the nine that are.
   const files = ['bookmark_167bce.js', 'bookmark_67bce.js', 'bookmark_40bce.js', 'bookmark_66ce.js',
-    'bookmark_132ce.js', 'bookmark_351ce.js', 'bookmark_529ce.js', 'bookmark_614ce.js',
+    'bookmark_115ce.js', 'bookmark_132ce.js', 'bookmark_351ce.js', 'bookmark_529ce.js', 'bookmark_614ce.js',
     'bookmark_1948.js'];
   const missing = new Set();
   for (const f of files) {
