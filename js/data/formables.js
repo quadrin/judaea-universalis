@@ -36,6 +36,16 @@ function ownsAndControls(ctx, tag, names) {
   });
 }
 
+// A court that rose beside this one and would come into the proclamation with
+// it: our sworn ally or our client, with no war of its own to bring (SPEC §320).
+function joinsUs(ctx, tag, other) {
+  const t = ctx.game.tags[other];
+  if (!t || t.alive === false || other === tag) return false;
+  const sworn = (t.allies || []).indexOf(tag) >= 0
+    && (ctx.game.tags[tag].allies || []).indexOf(other) >= 0;
+  return (sworn || t.overlord === tag) && atPeace(ctx, other);
+}
+
 function ownedControlledCount(ctx, tag, religion) {
   return ctx.game.provinces.filter((p) => p && !p.impassable
     && p.owner === tag && p.controller === tag
@@ -2062,6 +2072,58 @@ export const FORMABLES = [
       },
     },
   },
+  // ---- 115: the dispersion comes home (SPEC §320) ---------------------------
+  {
+    id: 'form_jud_luk',
+    from: 'LUK', to: 'JUD',
+    name: 'Proclaim Judaea',
+    desc: 'The state began in a street in Cyrene and has walked a thousand miles. It holds '
+      + 'Jerusalem now, and the hills round it, and nobody is shooting. A man at the gate '
+      + 'has asked the clerks what country this is, for a form, and the clerks have sent '
+      + 'the question up. Answer it: Judaea, governed from Jerusalem, by the people who '
+      + 'came back to it and the people who never left.',
+    bookmarks: ['115ce'],
+    // The land may have risen under its own banner in 116. Then the crown stays
+    // in the panel, and a Judaea that is our ally comes in with it (`unites`).
+    contested: true,
+    unites: true,
+    // The state changes its country, not its constitution: a council stays a
+    // council and a crowned man stays crowned.
+    keepsGov: true,
+    requires: [
+      { label: 'Own and control Jerusalem', check: (ctx, tag) => ownsAndControls(ctx, tag, ['Jerusalem']) },
+      {
+        label: 'Hebron, Lydda, Emmaus and Jericho held, by us or by an allied Judaea',
+        check: (ctx, tag) => ['Hebron', 'Lydda', 'Emmaus', 'Jericho'].every((n) =>
+          ownsAndControls(ctx, tag, [n])
+          || (joinsUs(ctx, tag, 'JUD') && ownsAndControls(ctx, 'JUD', [n]))),
+      },
+      {
+        label: 'No rival Judaea (an ally or client at peace joins us)',
+        check: (ctx, tag) => {
+          const j = ctx.game.tags.JUD;
+          return !j || j.alive === false || joinsUs(ctx, tag, 'JUD');
+        },
+      },
+      { label: 'Own and control ten provinces', check: (ctx, tag) => ownedControlledCount(ctx, tag) >= 10 },
+      { label: 'Owe fealty to no one', check: (ctx, tag) => independent(ctx, tag) },
+      { label: 'Stability 1', check: (ctx, tag) => stabilityOf(ctx, tag) >= 1 },
+      { label: 'Legitimacy 50', check: (ctx, tag) => legitimacyOf(ctx, tag) >= 50 },
+      { label: 'At peace', check: (ctx, tag) => atPeace(ctx, tag) },
+    ],
+    bonus: {
+      legitimacy: 25, stability: 1,
+      grant: { treasury: 100, manpower: 3000, gov: 40, infl: 40 },
+      modifier: {
+        id: 'the_capital_moved_home', name: 'The Capital Moved Home', months: -1,
+        effects: { legitimacyAdd: 0.25, manpowerMult: 1.08 },
+      },
+      modifier2: {
+        id: 'those_who_came_back', name: 'Those Who Came Back', months: -1,
+        effects: { growthMult: 1.06, unrestAll: -0.5 },
+      },
+    },
+  },
   // ---- the Kingdom of Israel: the endgame crown of every Jewish arc ----------
   {
     id: 'form_mli_jud',
@@ -2080,7 +2142,7 @@ export const FORMABLES = [
     // wants Jerusalem, the heartland, twenty-five provinces and a peace, and
     // a chapter that opens with three towns and a stolen arms chest reaches
     // that the same way 132 and 614 do, which is by winning for eighty years.
-    bookmarks: ['66ce', '132ce', '351ce', '614ce'],
+    bookmarks: ['66ce', '115ce', '132ce', '351ce', '614ce'],
     requires: [
       {
         label: 'A son of David on the throne',

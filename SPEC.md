@@ -22686,12 +22686,36 @@ is the diaspora, and Judaea is a card in September 116.
 
 The tag is `LUK`; the name is **Kirene**. A country is not called after one
 man, a constitution or a stage of a revolt, so neither Lukuas nor the Host nor a
-council is the name. Two events change it, and both follow ground:
+council is the name. Two things change it, and both follow ground:
 
-| Fork answer | Name | Seat |
+| How | Name | Seat |
 |---|---|---|
-| The host stops at the river | Goshen | Leontopolis, or the first Egyptian district held |
-| The host governs from Jerusalem | Judaea | Jerusalem |
+| Card: the host stops at the river | Goshen | Leontopolis, or the first Egyptian district held |
+| Formable: `form_jud_luk` | Judaea (tag `JUD`) | Jerusalem |
+
+### Judaea is a formable, not a card
+
+No card makes this state Judaea. The entry into Jerusalem
+(`ev115_the_house_on_the_hill`) pays legitimacy and sets
+`hostReachedJerusalem`. Judaea is proclaimed from the Decisions panel under the
+§22 rules, by a human court only, and asks for:
+
+- Jerusalem, owned and controlled.
+- Hebron, Lydda, Emmaus and Jericho, ours or a joining Judaea's.
+- No other state called Judaea, unless it is our ally or client, at peace.
+- Ten provinces, no overlord, stability 1, legitimacy 50, and peace.
+
+`contested` keeps the row in the panel while a risen Judaea lives. Two fields
+are new on a formable: `unites` dissolves the court that already wears the name
+into the former before the switch, and `keepsGov` passes `keepGov` to
+`switchTagCore`, so a council stays a council. Any switch of tag now drops a
+`movedCapital`. Judaea can go on to the Kingdom of Israel (`form_mli_jud`).
+
+### A land that rises is an ally
+
+When the land is asked to rise in 116, Judaea is the sworn ally of Kirene, and
+of the court that asked if that is Adiabene, from the day it secedes. The same
+is true of Bar Kosiba's Judaea in 132 if men are sent.
 
 Crowning the man Eusebius calls a king changes the government only.
 

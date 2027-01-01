@@ -93,7 +93,7 @@ function befriend(ctx, a, b) {
     const t = g.tags[x];
     if (!t || !g.tags[y]) continue;
     if (!t.opinion || typeof t.opinion !== 'object') t.opinion = {};
-    t.opinion[y] = Math.max(Number(t.opinion[y]) || 0, 120);
+    t.opinion[y] = Math.max(Number(t.opinion[y]) || 0, 150);
     t.allies = Array.isArray(t.allies) ? t.allies : [];
     if (t.allies.indexOf(y) < 0) t.allies.push(y);
   }
@@ -150,7 +150,10 @@ function raiseTheLand(ctx) {
   mod(ctx, 'JUD', 'the_land_joins_the_war', 'The Land Joins the War', { moraleMult: 1.12, maintMult: 0.6 }, 36);
   h.spawnArmy(ctx, 'JUD', ground[0], { inf: 6, name: 'Men of the Hill Country' });
   if (ground[1]) h.spawnArmy(ctx, 'JUD', ground[1], { inf: 4, name: 'Men of the Shephelah' });
+  // Whoever it rose with, it is sworn to from the first day: the rising at
+  // Cyrene, and the court that asked, when those are not the same court.
   if (alive(ctx, 'LUK')) befriend(ctx, 'LUK', 'JUD');
+  if (P(ctx) !== who(ctx, 'LUK') && P(ctx) !== who(ctx, 'ROM')) befriend(ctx, P(ctx), 'JUD');
   return true;
 }
 
@@ -601,7 +604,7 @@ export const EVENTS_115 = [
     options: [
       {
         label: 'Ask the land to rise',
-        tooltip: 'Judaea leaves Rome: the hill country rises under its own banner, at war with Rome, with 10,000 men and allied to Kirene if Kirene still lives. −60 influence points, −100 talents. Rome\'s next army has two roads to choose from.',
+        tooltip: 'Judaea leaves Rome: the hill country rises under its own banner, at war with Rome, with 10,000 men. It is your ally at once, and Kirene\'s if Kirene still lives. −60 influence points, −100 talents. Rome\'s next army has two roads to choose from.',
         effects: guard('yavneh:0', (ctx, h) => {
           h.adjust(ctx, P(ctx), { infl: -60, treasury: -100 });
           raiseTheLand(ctx);
@@ -657,7 +660,7 @@ export const EVENTS_115 = [
     options: [
       {
         label: 'Jerusalem. That was always the end of it',
-        tooltip: '"The Road to Zion": +8% morale and −10% army maintenance until the war is long over (84 months). Marchers +30, House of Onias −15, Settled Houses −15. When Jerusalem is yours, the state becomes Judaea.',
+        tooltip: '"The Road to Zion": +8% morale and −10% army maintenance until the war is long over (84 months). Marchers +30, House of Onias −15, Settled Houses −15. With Jerusalem and the hill country yours, the state can be proclaimed Judaea from the Decisions panel.',
         effects: guard('stops:0', (ctx, h) => {
           mod(ctx, 'LUK', 'the_road_to_zion', 'The Road to Zion', { moraleMult: 1.08, maintMult: 0.9 }, 84);
           h.factionShift(ctx, 'LUK', 'marchers', 30);
@@ -774,21 +777,19 @@ export const EVENTS_115 = [
       + 'and Rabbi Akiva\'s story of a fox coming out of the Holy of Holies belongs to this generation (b. Makkot 24b).',
     options: [
       {
-        label: 'This is Judaea, and we are its government',
-        tooltip: 'The state becomes Judaea, with its capital at Jerusalem and Judaea\'s banner. +25 legitimacy, +1 stability, "The Capital Moved Home" (+0.25 legitimacy a month and +8% manpower, permanent). If a rising of the land is alive beside you, the two become one state.',
+        label: 'Pull down the ovens, and sweep it',
+        tooltip: '−60 talents. +15 legitimacy, +1 stability, "The Hill Swept" (+0.2 legitimacy a month and +5% manpower, permanent). Marchers +10. To become Judaea, the state must also hold the hill country, at peace: see the Decisions panel.',
         effects: guard('hill:0', (ctx, h) => {
-          if (alive(ctx, 'JUD') && who(ctx, 'JUD') !== who(ctx, 'LUK')) h.dissolveTag(ctx, 'JUD', 'LUK');
-          h.moveCapital(ctx, 'LUK', 'Jerusalem');
-          h.rebrandTag(ctx, 'LUK', { name: 'Judaea', flag: 'JUD', color: [36, 82, 158] });
-          h.adjust(ctx, 'LUK', { legitimacy: 25, stability: 1 });
-          mod(ctx, 'LUK', 'the_capital_moved_home', 'The Capital Moved Home', { legitimacyAdd: 0.25, manpowerMult: 1.08 });
+          h.adjust(ctx, 'LUK', { treasury: -60, legitimacy: 15, stability: 1 });
+          mod(ctx, 'LUK', 'the_hill_swept', 'The Hill Swept', { legitimacyAdd: 0.2, manpowerMult: 1.05 });
+          h.factionShift(ctx, 'LUK', 'marchers', 10);
           h.setFlag(ctx, 'hostReachedJerusalem', true);
-          h.chronicle(ctx, 'era', 'The Host out of Libya enters Jerusalem. The state is called Judaea from this day, and the goat is moved.');
+          h.chronicle(ctx, 'era', 'The Host out of Libya enters Jerusalem. The ovens are pulled down, the platform is swept from end to end, and the goat is moved.');
         }),
       },
       {
-        label: 'We hold it for all of them, under our own name',
-        tooltip: 'The state keeps its name and capital. +40 influence points, +15 legitimacy, "Keepers of the Mount" (+0.3 legitimacy a month, permanent). House of Onias +10, Marchers −10.',
+        label: 'Touch nothing. We hold it for all of them',
+        tooltip: '+40 influence points, +15 legitimacy, "Keepers of the Mount" (+0.3 legitimacy a month, permanent). House of Onias +10, Marchers −10.',
         effects: guard('hill:1', (ctx, h) => {
           h.adjust(ctx, 'LUK', { infl: 40, legitimacy: 15 });
           mod(ctx, 'LUK', 'keepers_of_the_mount', 'Keepers of the Mount', { legitimacyAdd: 0.3 });

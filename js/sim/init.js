@@ -4387,7 +4387,11 @@ export function gameActions(ctx) {
           }
           const f = entry.f;
           const oldName = (g.tags[f.from] && g.tags[f.from].name) || f.from;
-          if (!switchTagCore(ctx, f.from, f.to)) return;
+          // A crown that UNITES (SPEC §320) takes in the court already wearing its
+          // name. That it may is one of the requirements, checked just above.
+          const other = f.unites && g.tags[f.to];
+          if (other && other.alive !== false) dissolveTagCore(ctx, f.to, f.from);
+          if (!switchTagCore(ctx, f.from, f.to, { keepGov: !!f.keepsGov })) return;
           const nt = g.tags[f.to];
           applyReformsToTag(ctx.DEFINES, nt, f.to);
           const b = f.bonus || {};
