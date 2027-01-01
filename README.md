@@ -390,9 +390,9 @@ static site, the zero dependencies, or the missing build step changes.
   Tigris, the Jews of Cyrene, Egypt and Cyprus rose, and by the autumn of 117
   the oldest and richest communities of the dispersion were gone. The game went
   from 66 to 132 and never mentioned it. The chapter's state is **Kirene**, the
-  Hebrew name of the city it starts in. It is *Goshen* if the host stops at the
-  Nile, and it can form *Judaea* from the Decisions panel once it holds
-  Jerusalem and the hill country, at peace. A Judaea that rises when it is asked
+  Hebrew name of the city it starts in. At peace, it can form
+  *Goshen* from the Decisions panel once it holds the eastern Delta, or *Judaea*
+  once it holds Jerusalem and the hill country. A Judaea that rises when it is asked
   is its ally from the first day. Rome fights two wars at once with a fourteen-month counter on its
   books; when the counter ends, Marcius Turbo lands. **Adiabene** plays the same
   years from the other bank of the Tigris. Seven charted forks, two mission

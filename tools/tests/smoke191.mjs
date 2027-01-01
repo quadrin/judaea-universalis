@@ -116,10 +116,10 @@ console.log('== it is offered to Judah in the Iron Age and nowhere else ==');
     'in exactly the three Iron Age chapters');
   ok(!ENTRY.ai, 'and it is player-only, like the other restorations');
   // Later chapters retain Israel routes from the four surviving source states, and
-  // from the Host out of Cyrene (SPEC §320).
+  // from Kirene, or the Goshen it can become (SPEC §320).
   const mli = FORMABLES.filter((f) => f.to === 'MLI');
-  ok(JSON.stringify(mli.map((f) => f.from).sort()) === JSON.stringify(['EPJ', 'HAS', 'JUD', 'KGJ', 'LUK']),
-    'MLI remains reachable from Judaea, the Hasmoneans, the Ethnarchy, the Kingdom and the Host');
+  ok(JSON.stringify(mli.map((f) => f.from).sort()) === JSON.stringify(['EPJ', 'GSH', 'HAS', 'JUD', 'KGJ', 'LUK']),
+    'MLI remains reachable from Judaea, the Hasmoneans, the Ethnarchy, the Kingdom, Kirene and Goshen');
   ok(!mli.some((f) => (f.bookmarks || []).some((b) => /^(931|732|597)bce$/.test(b))),
     'and none of them reaches into the Iron Age');
   ok(!FORMABLES.some((f) => f !== ENTRY && f.to === 'AIS'),

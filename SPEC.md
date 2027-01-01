@@ -22686,30 +22686,32 @@ is the diaspora, and Judaea is a card in September 116.
 
 The tag is `LUK`; the name is **Kirene**. A country is not called after one
 man, a constitution or a stage of a revolt, so neither Lukuas nor the Host nor a
-council is the name. Two things change it, and both follow ground:
+council is the name. Two formables change it, and both follow ground:
 
-| How | Name | Seat |
-|---|---|---|
-| Card: the host stops at the river | Goshen | Leontopolis, or the first Egyptian district held |
-| Formable: `form_jud_luk` | Judaea (tag `JUD`) | Jerusalem |
+| Formable | Name | Seat | Ground |
+|---|---|---|---|
+| `form_gsh_luk` | Goshen (`GSH`) | Leontopolis | Leontopolis, Athribis, Pelusium, Memphis; eight provinces |
+| `form_jud_luk`, `form_jud_gsh` | Judaea (`JUD`) | Jerusalem | Jerusalem, Hebron, Lydda, Emmaus, Jericho; ten provinces |
 
-### Judaea is a formable, not a card
+### No card names the country
 
-No card makes this state Judaea. The entry into Jerusalem
-(`ev115_the_house_on_the_hill`) pays legitimacy and sets
-`hostReachedJerusalem`. Judaea is proclaimed from the Decisions panel under the
-§22 rules, by a human court only, and asks for:
+Goshen and Judaea are proclaimed from the Decisions panel under the §22 rules,
+by a human court only. Both also ask for no overlord, stability 1, legitimacy
+50, and peace. The fork card at the crossroads can still move the capital to
+the Nile, and the entry into Jerusalem (`ev115_the_house_on_the_hill`) still
+sets `hostReachedJerusalem`, but neither changes the name, the flag or the tag.
 
-- Jerusalem, owned and controlled.
-- Hebron, Lydda, Emmaus and Jericho, ours or a joining Judaea's.
-- No other state called Judaea, unless it is our ally or client, at peace.
-- Ten provinces, no overlord, stability 1, legitimacy 50, and peace.
-
-`contested` keeps the row in the panel while a risen Judaea lives. Two fields
+A Judaea that rose on its own does not bar the crown if it is our ally or
+client, at peace: it may hold the four hill districts for us, and it joins the
+new state. `contested` keeps the row in the panel while it lives. Two fields
 are new on a formable: `unites` dissolves the court that already wears the name
 into the former before the switch, and `keepsGov` passes `keepGov` to
 `switchTagCore`, so a council stays a council. Any switch of tag now drops a
-`movedCapital`. Judaea can go on to the Kingdom of Israel (`form_mli_jud`).
+`movedCapital`. Goshen can go on to Judaea, and any of the three to the Kingdom
+of Israel.
+
+Goshen's banner is the four-horned altar, after Isaiah 19:19, the verse claimed
+for the temple of Onias. It uses the artwork drawn for ancient Israel, on green.
 
 ### A land that rises is an ally
 

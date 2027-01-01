@@ -9,7 +9,7 @@ import {FLAT_GENERATED_IMAGES,FLAT_GENERATED_COURTS} from '../../js/ui/flat_gene
 const manifest=JSON.parse(await fs.readFile(new URL('../../icons/court-flat/manifest.json',import.meta.url),'utf8'));
 assert.equal(manifest.assets.length,143,'complete individually generated master set');
 assert.equal(Object.keys(FLAT_GENERATED_IMAGES).length,143);
-assert.equal(Object.keys(FLAT_GENERATED_COURTS).length,160);
+assert.equal(Object.keys(FLAT_GENERATED_COURTS).length,161);
 for(const asset of manifest.assets){
  const uri=FLAT_GENERATED_IMAGES[asset.id];
  assert.match(uri,/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/);
@@ -27,8 +27,8 @@ for(const asset of manifest.assets){
  }
 }
 const detailed=Object.entries(FLAT_FLAGS).filter(([,art])=>art.detailed);
-assert.equal(detailed.length,165);
-assert.equal(detailed.filter(([,a])=>a.artworkStyle==='detailed-flat-generated').length,164);
+assert.equal(detailed.length,166);
+assert.equal(detailed.filter(([,a])=>a.artworkStyle==='detailed-flat-generated').length,165);
 for(const [tag,art] of detailed){
  const bodies=[14,24,34,52,160,320].map(size=>courtChip(tag,DEFINES,size).match(/<svg\b[^>]*>([\s\S]*)<\/svg>/)[1]);
  assert.equal(new Set(bodies).size,1,tag+': every game size uses the same complete master');

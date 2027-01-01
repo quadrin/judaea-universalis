@@ -673,16 +673,15 @@ export const EVENTS_115 = [
       {
         label: 'The river. We are already standing in it',
         when: (ctx) => deltaHeld(ctx) >= 1,
-        tooltip: 'The state becomes Goshen, with its capital on the Nile. "The Black Land": +12% income and +10% growth, permanent. House of Onias +30, Marchers −30.',
+        tooltip: 'The capital moves to the Nile. "The Black Land": +12% income and +10% growth, permanent. House of Onias +30, Marchers −30. With the eastern Delta and Memphis yours, at peace, the state can be proclaimed Goshen from the Decisions panel.',
         effects: guard('stops:1', (ctx, h) => {
           const seat = firstHeld(ctx, 'LUK', ['Leontopolis', 'Alexandria', 'Memphis', 'Athribis', 'Pelusium']);
           if (seat) h.moveCapital(ctx, 'LUK', seat);
-          h.rebrandTag(ctx, 'LUK', { name: 'Goshen', color: [66, 132, 104] });
           mod(ctx, 'LUK', 'the_black_land', 'The Black Land', { incomeMult: 1.12, growthMult: 1.1 });
           h.factionShift(ctx, 'LUK', 'oniads', 30);
           h.factionShift(ctx, 'LUK', 'marchers', -30);
           h.setFlag(ctx, 'riverKept', true);
-          h.chronicle(ctx, 'era', 'The Host stops on the Nile and calls the country Goshen, after the last time. '
+          h.chronicle(ctx, 'era', 'The Host stops on the Nile. The elders have begun to call the camp Goshen, after the last time. '
             + 'It is pointed out that the last time ended with a departure.');
         }),
       },
@@ -1141,7 +1140,7 @@ export const EVENTS_115 = [
       + 'sixteen is joy, and eighteen is a disaster. A priest reads the number out, as somebody has '
       + 'every summer for three thousand years, and looks round to see who to say it to, and it is '
       + 'us.\n\n'
-      + 'There is a sentence in Deuteronomy that nobody in the government of Goshen quotes: "You '
+      + 'There is a sentence in Deuteronomy that nobody in the government quotes: "You '
       + 'shall not return that way again." The schoolmasters have stopped setting it. The children '
       + 'have noticed the gap, and ask what goes there.',
     forTag: 'LUK',
@@ -1158,7 +1157,7 @@ export const EVENTS_115 = [
           h.adjust(ctx, 'LUK', { infl: 40 });
           mod(ctx, 'LUK', 'the_gap_filled', 'The Gap Filled', { legitimacyAdd: 0.2, unrestAll: -0.4 });
           h.factionShift(ctx, 'LUK', 'marchers', 15);
-          h.chronicle(ctx, 'era', 'The schools of Goshen teach the verse that forbids Goshen, and allow an hour for questions.');
+          h.chronicle(ctx, 'era', 'The schools on the river teach the verse that forbids living on it, and allow an hour for questions.');
         }),
       },
       {
@@ -1169,7 +1168,7 @@ export const EVENTS_115 = [
           mod(ctx, 'LUK', 'sixteen_cubits', 'Sixteen Cubits', { incomeMult: 1.1 }, 240);
           h.factionShift(ctx, 'LUK', 'oniads', 20);
           h.factionShift(ctx, 'LUK', 'marchers', -15);
-          h.chronicle(ctx, 'era', 'The river stands at sixteen cubits, and the government of Goshen declares a holiday that is nowhere in the Law.');
+          h.chronicle(ctx, 'era', 'The river stands at sixteen cubits, and the government declares a holiday that is nowhere in the Law.');
         }),
       },
     ],

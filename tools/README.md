@@ -13,7 +13,7 @@ expiry, save/load and nation formation. `node tools/tests/allied-orders-war.mjs`
 checks actual army destinations, safe routing and urgent home-defense overrides.
 
 `node tools/tests/smoke222.mjs` checks the 115 CE chapter (SPEC §320): the
-name and the seat, Judaea as a formable and never a card, the alliance with a
+name and the seat, Goshen and Judaea as formables and never cards, the alliance with a
 risen Judaea, two wars at boot, one marker per
 fork, every answer to every card in both chairs, and each ending.
 

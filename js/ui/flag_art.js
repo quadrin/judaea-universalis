@@ -120,6 +120,7 @@ export const FLAT_FLAGS = {
   MLI: standard('#1640a5', magenDavid, { emblem: 'magen-david', note: 'Kingdom of Israel: gold Magen David on blue.' }),
   ISL: standard('#225393', hornedAltar, { emblem: 'horned-altar', note: 'Ancient Israel: the restored four-horned altar emblem in gold on blue.' }),
   AIS: standard('#173a73', magenDavid, { emblem: 'magen-david' }),
+  GSH: standard('#1f6f57', hornedAltar, { emblem: 'horned-altar', note: 'Goshen: a four-horned altar on the green of the Delta, after Isaiah 19:19, the verse claimed for the temple of Onias. An original game design.' }),
   JDH: standard('#183da0', lion, { emblem: 'lion', dx: -4.5 }),
   GAL: standard(GALILEE_BLUE, zodiacWheel(), { emblem: 'zodiac-wheel', note: 'Beige zodiac roundel on baby blue, with twelve divisions and a central sun.' }),
   GLT: standard('#238244', line('M37 72A27 27 0 1 1 59 72', G, 7) + circle(36, 72, 5) + circle(60, 72, 5), { emblem: 'torc' }),
