@@ -1218,7 +1218,7 @@ export const CHAPTER_PATHS = Object.freeze([
             id: 'zion', name: 'The Road to Zion',
             marker: 'roadToZion', entry: 'ev115_where_the_host_stops',
             terminal: 'ev115_the_house_on_the_hill', historical: true,
-            note: 'SPEC §320. The destination historians infer. Its last card is the arrival, and the state may take the name Judaea there.',
+            note: 'SPEC §320. The destination historians infer. Its last card is the arrival. Judaea itself is a formable, and wants the hill country and a peace.',
           }),
           Object.freeze({
             id: 'goshen', name: 'Goshen',

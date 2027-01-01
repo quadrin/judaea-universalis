@@ -28,7 +28,8 @@
 // THE DESIGN. The Host is an army before it is a country. A court with soldiers
 // in the field is alive whether or not it owns a province, so this chair may
 // abandon Cyrene and walk east, and the chapter's first real question is where
-// it stops: the name on the map follows the answer.
+// it stops. Judaea is not one of the answers to a card: it is proclaimed from
+// the Decisions panel, like every other crown (SPEC §22), by a state that holds it.
 
 const _warned = new Set();
 function warnOnce(key, e) {
@@ -180,12 +181,8 @@ export const BOOKMARK_115 = {
       'Azotus': 'Ashdod', 'Ascalon': 'Ashkelon', 'Joppa': 'Yafo',
       'Lydda': 'Lod', 'Dora': 'Dor',
     },
-    JUD: {
-      'Ptolemais': 'Akko', 'Scythopolis': 'Beit She\'an', 'Sepphoris': 'Tzippori',
-      'Azotus': 'Ashdod', 'Ascalon': 'Ashkelon', 'Joppa': 'Yafo',
-      'Lydda': 'Lod', 'Dora': 'Dor',
-    },
-    MLI: 'JUD',
+    JUD: 'LUK', // a Kirene that proclaims Judaea keeps the Egypt it renamed
+    MLI: 'LUK',
   },
 
   // Judaea is absent on purpose (the RSH pattern of 614): the province did not
@@ -488,8 +485,8 @@ export const BOOKMARK_115 = {
       blurb: 'You hold one city, one desert road, and twelve thousand men who have never fought in '
         + 'line. Egypt lies at the end of the road with half its garrison gone. You have about a '
         + 'year before Trajan sends somebody serious. You need not keep Cyrene: this state lives as '
-        + 'long as its army does. March for the Nile, for Jerusalem, or dig in — '
-        + 'and the country takes its name from the place where you stop.',
+        + 'long as its army does. March for the Nile, for Jerusalem, or dig in. '
+        + 'A Kirene at peace in Jerusalem and the hills round it can proclaim itself Judaea.',
     },
     {
       tag: 'ADI',

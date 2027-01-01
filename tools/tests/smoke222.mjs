@@ -3,9 +3,10 @@
 // What would rot silently if somebody tidied the chapter later:
 //
 //   1. The state is KIRENE. Not a man's name, not a kind of government: the
-//      name changes only when the ground does (Goshen on the river, Judaea on
-//      the hill), and crowning the man in the column changes the government and
-//      leaves the name alone.
+//      name changes only when the ground does, and crowning the man in the
+//      column changes the government and leaves the name alone. JUDAEA is a
+//      formable with requirements: no card makes this state Judaea. A Judaea
+//      that rises when it is asked is an ally from the first day.
 //   2. Rome is fighting the wrong war. Two wars at boot, a counter on Rome's
 //      own books, and both close when Trajan does.
 //   3. Every fork writes one of its two markers and never both, whichever
@@ -28,7 +29,8 @@ const { campaignGuidance } = await import(R + '/js/data/campaign_guidance.js');
 const { buildProvinceMapping } = await import(R + '/js/data/map_profile.js');
 const { initGame, makeCtx, gameActions } = await import(R + '/js/sim/init.js');
 const { fireEvent } = await import(R + '/js/sim/events.js');
-const { tagDef } = await import(R + '/js/sim/military.js');
+const { tagDef, updateTagLife } = await import(R + '/js/sim/military.js');
+const { missionsFor } = await import(R + '/js/sim/realm.js');
 const { templeStands } = await import(R + '/js/sim/sacred.js');
 
 let failures = 0;
@@ -176,9 +178,116 @@ console.log('== the name follows the ground, and so does the seat ==');
 
   const z = boot('LUK');
   z.ctx.helpers.changeOwner(z.ctx, 'Jerusalem', 'LUK');
-  ok(play(z, 'ev115_the_house_on_the_hill', 0), 'the host can govern from the hill');
-  ok(z.game.tags.LUK.name === 'Judaea' && tagDef(z.ctx, 'LUK').capital === 'Jerusalem',
-    '  and is Judaea, seated at Jerusalem');
+  ok(play(z, 'ev115_the_house_on_the_hill', 0), 'the host can enter Jerusalem');
+  ok(z.game.flags.hostReachedJerusalem === true && z.game.tags.LUK.name === 'Kirene'
+    && !z.game.tags.LUK.movedCapital && !z.game.tags.JUD, '  and the card leaves it Kirene');
+  let named = [];
+  for (const ev of era.events.filter((e) => /^ev115/.test(e.id) && e.forTag !== 'ADI')) {
+    for (let i = 0; i < ev.options.length; i++) {
+      const c = boot('LUK');
+      c.ctx.helpers.changeOwner(c.ctx, 'Jerusalem', 'LUK');
+      fireEvent(c.ctx, ev);
+      const pe = c.game.pendingEvents.find((x) => x.eventId === ev.id);
+      if (pe) c.actions.chooseEventOption(pe.instanceId, i);
+      const me = c.game.tags[c.game.playerTag];
+      if (c.game.playerTag !== 'LUK' || !me || me.name === 'Judaea') named.push(ev.id + ':' + i);
+    }
+  }
+  ok(!named.length, '  no answer to any card makes this state Judaea' + (named.length ? ': ' + named.join(', ') : ''));
+}
+
+// A Kirene that has won: the hills, ten provinces, and a peace with everybody.
+const HILLS = ['Hebron', 'Lydda', 'Emmaus', 'Jericho'];
+const own = (w, tag, names) => names.forEach((n) => w.ctx.helpers.changeOwner(w.ctx, n, tag));
+const peace = (w) => {
+  for (const t of Object.values(w.game.tags)) t.atWarWith = [];
+  w.game.wars = [];
+};
+function won() {
+  const w = boot('LUK');
+  own(w, 'LUK', ['Jerusalem', ...HILLS, 'Paraetonium', 'Pelusium', 'Leontopolis', 'Memphis']);
+  peace(w);
+  Object.assign(w.game.tags.LUK, { stability: 1, legitimacy: 50 });
+  return w;
+}
+const decision = (w) => w.actions.getDecisions().find((d) => d.key === 'form_jud_luk');
+
+console.log('== Judaea is a formable, with requirements ==');
+{
+  const fresh = boot('LUK');
+  ok(!!decision(fresh) && !decision(fresh).canEnact, 'it is in the panel from the first day, and not yet');
+  fresh.actions.enactDecision('form_jud_luk');
+  ok(!!fresh.game.tags.LUK && !fresh.game.tags.JUD, '  and asking early does nothing');
+  ok(!decision(boot('ADI')), '  and it is not Adiabene\'s to take');
+
+  ok(decision(won()).canEnact, 'a Kirene that holds the country at peace can take it');
+  const without = [
+    ['Jerusalem', (w) => own(w, 'ROM', ['Jerusalem'])],
+    ['Jericho', (w) => own(w, 'ROM', ['Jericho'])],
+    ['ten provinces', (w) => own(w, 'ROM', ['Paraetonium', 'Memphis'])],
+    ['stability', (w) => { w.game.tags.LUK.stability = 0; }],
+    ['legitimacy', (w) => { w.game.tags.LUK.legitimacy = 49; }],
+    ['independence', (w) => { w.game.tags.LUK.overlord = 'PAR'; }],
+    ['peace', (w) => w.ctx.helpers.declareWar(w.ctx, 'ROM', 'LUK', 'Test')],
+  ];
+  for (const [what, spoil] of without) {
+    const w = won(); spoil(w);
+    ok(!decision(w).canEnact, '  but not without ' + what);
+  }
+
+  const w = won();
+  play(w, 'ev115_where_the_host_stops', 1); // it was Goshen, seated in Egypt
+  const gov = w.game.tags.LUK.govType;
+  const missions = missionsFor(w.ctx, 'LUK').map((m) => m.id).join();
+  Object.assign(w.game.tags.LUK, { stability: 1, legitimacy: 50 });
+  w.actions.enactDecision('form_jud_luk');
+  const j = w.game.tags.JUD;
+  ok(!!j && !w.game.tags.LUK && w.game.playerTag === 'JUD' && j.name === 'Judaea', 'the proclamation makes the state Judaea');
+  ok(tagDef(w.ctx, 'JUD').capital === 'Jerusalem', '  seated at Jerusalem, wherever it sat before');
+  ok(j.govType === gov, '  under the government it already had (' + gov + ')');
+  ok(!!modOf(j, 'the_capital_moved_home') && !!modOf(j, 'those_who_came_back') && j.legitimacy >= 75, '  and it pays');
+  ok(missionsFor(w.ctx, 'JUD').map((m) => m.id).join() === missions, '  with its missions still its own');
+  ok(w.actions.getDecisions().some((d) => d.key === 'form_mli_jud'), '  and the Kingdom of Israel still ahead of it');
+  w.game.date = { y: 119, m: 2, d: 1 };
+  BOOKMARK_115.checkVictory(w.ctx);
+  ok(w.game.result === 'win' && /Road Finished/.test(verdict(w.game)), '  and the chapter still knows who won');
+}
+
+console.log('== a land that rises is an ally, and can become one state with us ==');
+{
+  const sworn = (g, a, b) => (g.tags[a].allies || []).includes(b) && (g.tags[b].allies || []).includes(a);
+  for (const tag of ['LUK', 'ADI']) {
+    const w = boot(tag);
+    play(w, 'ev115_letters_to_yavneh', 0);
+    ok(!!w.game.tags.JUD && sworn(w.game, 'LUK', 'JUD') && sworn(w.game, tag, 'JUD'),
+      tag + ' asks: Judaea is its ally the same day');
+  }
+  const s = boot('LUK');
+  play(s, 'ev115w_the_son_of_the_star', 0);
+  ok(!!s.game.tags.JUD && sworn(s.game, 'LUK', 'JUD'), 'men sent to Bar Kosiba make an ally of him too');
+
+  const risen = () => {
+    const w = won();
+    own(w, 'ROM', HILLS);
+    play(w, 'ev115_letters_to_yavneh', 0);
+    own(w, 'LUK', ['Alexandria', 'Athribis', 'Arsinoe', 'Oxyrhynchus']);
+    Object.assign(w.game.tags.LUK, { stability: 1, legitimacy: 50 });
+    return w;
+  };
+  let w = risen();
+  ok(!decision(w).canEnact, 'a risen Judaea still at war with Rome cannot come in');
+  peace(w);
+  ok(decision(w).canEnact, '  at peace, and our ally, it can');
+  w.game.tags.JUD.allies = [];
+  ok(!decision(w).canEnact, '  but not if it is no longer our ally');
+  w = risen(); peace(w);
+  w.actions.enactDecision('form_jud_luk');
+  const g = w.game;
+  ok(g.playerTag === 'JUD' && !g.tags.LUK && !!modOf(g.tags.JUD, 'the_capital_moved_home'), 'the proclamation makes the two one state');
+  ok(HILLS.every((n) => w.ctx.prov(n).owner === 'JUD') && w.ctx.prov('Cyrene').owner === 'JUD', '  from Cyrene to Jericho');
+  ok(!(g.tags.JUD.allies || []).some((t) => t === 'JUD' || t === 'LUK'), '  allied to neither of its former selves');
+  updateTagLife(w.ctx);
+  ok(g.tags.JUD.alive !== false && w.ctx.helpers.livingTag(w.ctx, 'LUK') === 'JUD', '  and the chapter finds Kirene under its new name');
 }
 
 console.log('== Hadrian\'s letter ends the war, less Alexandria ==');

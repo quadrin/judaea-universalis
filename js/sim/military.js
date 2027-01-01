@@ -2648,7 +2648,7 @@ function freeBanner(ctx, tag) {
   }
   delete g.tags[tag];
 }
-export function switchTagCore(ctx, from, to) {
+export function switchTagCore(ctx, from, to, opts) {
   const g = ctx.game;
   const old = g.tags[from];
   const def = (ctx.DEFINES.TAGS || {})[to];
@@ -2673,6 +2673,9 @@ export function switchTagCore(ctx, from, to) {
   // pen it writes with — keeps answering to it.
   nt.lineage = [from].concat(Array.isArray(old.lineage) ? old.lineage : []).slice(0, 6);
   nt.formedFrom = from;
+  // A seat moved under the old name (SPEC §320) was the old country's. The new
+  // crown governs from its own capital.
+  if (nt.movedCapital) { delete nt.movedCapital; delete nt.dynamicCapital; }
   // Through the chapter's lens, like every other seating of a court (SPEC
   // §139, §236). `def` above is the raw definition and stays the test of
   // whether the banner exists at all; the identity the new crown WEARS is
@@ -2693,7 +2696,7 @@ export function switchTagCore(ctx, from, to) {
   // left over from the old one, so a realm that formed out of a government
   // with no heirs does not carry a stale one into a crown.
   const gov = (ctx.DEFINES.GOV_OF || {})[to];
-  if (gov && gov !== nt.govType) {
+  if (gov && gov !== nt.govType && !(opts && opts.keepGov)) {
     nt.govType = gov;
     nt.electionIn = 48;
     if (((ctx.DEFINES.GOV_TYPES || {})[gov] || {}).heirless) { nt.heir = null; nt.regency = false; }
