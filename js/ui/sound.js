@@ -767,6 +767,8 @@ export function initSound(bus, getGame) {
   async function startRecording(cur, at) {
     const path = cur.def.recording;
     try {
+      // A decoded minute is some 20 MB: keep only the recording that plays.
+      for (const held of recordings.keys()) if (held !== path) recordings.delete(held);
       if (!recordings.has(path)) recordings.set(path, loadRecording(path));
       const buffer = await recordings.get(path);
       if (mus.song !== cur) return;

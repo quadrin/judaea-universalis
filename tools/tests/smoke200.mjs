@@ -17,6 +17,8 @@
 //     a war song is its own war version; the band plays every note of them.
 //   - SPEC §296: a war version counts the same beats in the same meter as its
 //     song, section for section (the war band takes up the tune at a beat).
+import { existsSync, readFileSync, statSync } from 'fs';
+
 const R = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 
 // A localStorage before the store loads: one good value, one bad, one junk.
@@ -86,6 +88,21 @@ for (const age of Object.keys(SONG_AGES)) {
 const cat = songCatalogue();
 ok(cat.length === SONGS.length + RECORDINGS.length && cat.every((c) => c.title && c.age && Object.values(SONG_AGES).includes(c.age)),
   'the catalogue names every song and its age');
+
+console.log('== the recordings (SPEC §321) ==');
+{
+  const sw = readFileSync(R + '/sw.js', 'utf8');
+  const offline = readFileSync(R + '/tools/build_offline.py', 'utf8');
+  ok(new Set([...SONGS, ...RECORDINGS].map((s) => s.id)).size === SONGS.length + RECORDINGS.length, 'no recording takes a song\'s id');
+  for (const r of RECORDINGS) {
+    const path = R + '/' + r.recording;
+    // every recording is a 160 kb/s MP3, so its size gives its length
+    const secs = existsSync(path) ? statSync(path).size * 8 / 160000 : 0;
+    ok(Math.abs(secs - r.duration) < 1, `${r.id}: the file is there and lasts ${secs.toFixed(1)} s of the ${r.duration} s given`);
+    ok(sw.includes(`'./${r.recording}'`) && offline.includes(`'${r.recording}'`), `  it is in the service worker's shell and the offline build`);
+    ok(r.moods.length && r.ages.every((a) => SONG_AGES[a]) && r.bookmarks.every((b) => r.ages.includes(songAgeOf(b, 5000))), '  its chapters belong to its ages');
+  }
+}
 
 console.log('== the war versions (SPEC §295) ==');
 const WARS = SONGS.map((x) => warVersionOf(x));

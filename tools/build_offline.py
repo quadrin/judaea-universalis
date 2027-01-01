@@ -79,7 +79,8 @@ def build(output: Path, archive: Path) -> dict:
         mime = mimetypes.guess_type(path)[0] or 'application/octet-stream'
         return 'data:' + mime + ';base64,' + base64.b64encode((ROOT / path).read_bytes()).decode()
     assets = {'titleLogo': asset_uri('icons/judaea-universalis-logo.webp')}
-    for track in ('audio/ornaverunt.mp3', 'audio/mi-ymalel.mp3'):
+    for track in ('audio/ornaverunt.mp3', 'audio/mi-ymalel.mp3', 'audio/maoz-tzur.mp3',
+                  'audio/shirat-hayam.mp3', 'audio/tribulationes.mp3'):
         assets[track] = asset_uri(track)
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     # The portable document supplies its own complete import map. Web-only
