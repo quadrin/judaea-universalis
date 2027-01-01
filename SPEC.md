@@ -22743,3 +22743,36 @@ Turbo, Quietus and the destruction at Cyrene and Salamis are attested; Kirene as
 a state, Hadrian's letter to it and a House finished in 119 are not.
 
 - **Regression contract**: `smoke222.mjs`.
+
+## §321 — Three more recordings, and where their notes come from
+
+*Ma'oz Tzur*, *Shirat ha-Yam* and Palestrina's *Tribulationes civitatum* join
+*Ornaverunt* and *Mi Y'malel* in the chapters of 167 and 67 BCE.
+
+| Piece | Mood | Source of the notes |
+|---|---|---|
+| Ma'oz Tzur | peace | The traditional tune, *Jewish Encyclopedia* VIII (1904), p. 316 |
+| Shirat ha-Yam | war, battle | The Portuguese-Sephardi chant, *Jewish Encyclopedia* II (1902), p. 189, version C |
+| Tribulationes civitatum | war | *Palestrina's Werke* IV (1874), pp. 154-155, to the cadence on "defecimus" |
+
+**Only public-domain notes.** A recording in `audio/` is our own performance
+of a melody that is out of copyright, written out from a printed source. No
+commercial recording is copied, sampled or transcribed.
+
+**The renderer.** `tools/render_recordings.py` holds the scores as text and
+checks every bar against the meter. It plays them with the MuseScore General
+soundfont (MIT) through fluidsynth, seats each player in a stereo room, and
+levels the result to -17 LUFS, the level of the first two recordings. The
+instruments, the harmony of the two Hebrew tunes and the drums are ours.
+
+**Why a recording sounds clearer than a song.** A song of `songs.js` is
+oscillators behind low-pass filters (900 to 2600 Hz), in mono. Measured, 99%
+of its energy is below 0.9 to 1.8 kHz; a recording's is below 2.2 to 3.2 kHz,
+in stereo, and the first two
+read about 10 dB louder on the game's own music meter.
+
+**Memory.** A decoded minute is about 20 MB, so `sound.js` keeps only the
+recording that plays.
+
+- **Regression contract**: `smoke200.mjs` (each file exists, is as long as the
+  catalogue says, and is in the service worker's shell and the offline build).

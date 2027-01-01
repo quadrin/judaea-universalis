@@ -274,6 +274,17 @@ the game:
 JU_PW_DIR=/opt/node22/lib node tools/render_songs.mjs songs-out   # WAV, and MP3 with ffmpeg
 ```
 
+Five recorded pieces join the songs in the two Hasmonean chapters (167 and
+67 BCE), and the settings list them by name: *Ornaverunt faciem templi* and
+*Ma'oz Tzur* for peace, *Mi Y'malel* and *Shirat ha-Yam* for war and battle,
+*Tribulationes civitatum* for war. They are MP3s in `audio/`, played by
+sampled instruments. The notes of the last three, and the printed source of
+each, are in `tools/render_recordings.py` (SPEC §321):
+
+```sh
+python3 tools/render_recordings.py   # needs fluidsynth, ffmpeg and a soundfont
+```
+
 ## Map readability and balance coverage
 
 **The enemy now fights for the war score** (SPEC §284). The old field AI
