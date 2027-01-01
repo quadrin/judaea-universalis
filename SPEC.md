@@ -22744,26 +22744,33 @@ a state, Hadrian's letter to it and a House finished in 119 are not.
 
 - **Regression contract**: `smoke222.mjs`.
 
-## §321 — Two more recordings, and where their notes come from
+## §321 — Three more recordings, and where their notes come from
 
-*Ma'oz Tzur* and Palestrina's *Tribulationes civitatum* join
+*Ma'oz Tzur*, *Shirat ha-Yam* and Palestrina's *Tribulationes civitatum* join
 *Ornaverunt* and *Mi Y'malel* in the chapters of 167 and 67 BCE.
 
 | Piece | Mood | Source of the notes |
 |---|---|---|
 | Ma'oz Tzur | peace | The traditional tune, *Jewish Encyclopedia* VIII (1904), p. 316 |
+| Shirat ha-Yam | war, battle | A Moroccan Jewish tune, written out by ear from Mor Karbasi's singing of it |
 | Tribulationes civitatum | war | *Palestrina's Werke* IV (1874), pp. 154-155, to the cadence on "defecimus" |
 
-**Only public-domain notes.** A recording in `audio/` is our own performance
-of a melody that is out of copyright, written out from a printed source. No
-commercial recording is copied, sampled or transcribed.
+**Only old notes, and our own performance.** *Ma'oz Tzur* and the motet are
+out of copyright and written out from a printed source. *Shirat ha-Yam* is a
+tune handed down by ear, for which we found no printed notes, so the melody
+alone was written out from a singer's recording. Her instrumental parts, and
+one passage that she sings only once, are left out. We found no composer
+credited, and the claim that the tune is traditional rests on the title of
+that recording. No audio of any commercial recording is copied or sampled.
 
 **The renderer.** `tools/render_recordings.py` holds the scores as text and
 checks every bar against the meter. It plays them with the MuseScore General
 soundfont (MIT) through fluidsynth, seats each player in a stereo room, and
 levels the result to -17 LUFS, the level of the first two recordings. The
-instruments, and the harmony and drums of Ma'oz Tzur, are ours. The motet is
-played without voices: viols and oud, with winds from "quas passae sunt".
+instruments, and the harmony and drums of the two Hebrew tunes, are ours. The
+motet is played without voices: viols and oud, with winds from "quas passae
+sunt". *Shirat ha-Yam* has no voices either: an oud alone, then violin, ney,
+reed and qanun over hand drums.
 
 **Why a recording sounds clearer than a song.** A song of `songs.js` is
 oscillators behind low-pass filters (900 to 2600 Hz), in mono. Measured, 99%

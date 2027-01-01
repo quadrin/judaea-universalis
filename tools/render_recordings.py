@@ -4,8 +4,8 @@
     python3 tools/render_recordings.py [outDir] [id ...]
 
 The songs of js/data/songs.js are played live by oscillators. The pieces here
-are not: each is a public-domain melody or motet, written out below from a
-printed source, played by sampled instruments, and shipped as an MP3 that
+are not: each is a public-domain motet or a traditional melody, written out below
+from the source named beside it, played by sampled instruments, and shipped as an MP3 that
 js/ui/sound.js streams through the music bus (RECORDINGS in songs.js).
 
 Needs: fluidsynth, ffmpeg, numpy, scipy, mido, and the MuseScore General
@@ -74,6 +74,26 @@ MAOZ = '''F4:1 C4:1 F4:1 Bb4:1 | A4:1 G4:1 F4:2 | C5:1 D5:1 G4:1 Bb4:1 | A4:1 G4
   A4:1.5 Bb4:.5 C5:1.5 D5:.5 | G4:1 A4:1 Bb4:2 | A4:1 F4:1 D5:1 C5:.5 Bb4:.5 | A4:1 G4:1 F4:2'''
 MAOZ_C = '''F:3 Bb:1 | F:1 C:1 F:2 | F:1 Bb:1 C:2 | F:1 C:1 F:2 | F:3 Bb:1 | F:1 C:1 F:2 | F:2 C:1 G:1 | C:1 G:1 C:2 |
   F:2 Bb:1 C:1 | F:4 | F:1 C:1 Bb:1 F:1 | F:2 C:2 | F:4 | C:2 Gm:2 | F:2 Bb:1 C:1 | F:1 C:1 F:2'''
+
+# Shirat ha-Yam: a Moroccan Jewish tune for the Song at the Sea, handed down by
+# ear. Written out by ear from Mor Karbasi's singing of it: the verse with its
+# two endings, the middle strain and the refrain, at the pitch she sings. Her
+# instrumental parts, and a passage she sings only once, are not here.
+SHIRAT = {
+    'open': '''D4:2 E4:1 G4:1~ | G4:1 B4:1 A4:1 G4:1 | F4:.5 G4:.5 F4:.5 E4:.5 D4:2 | F4:1 E4:1 D4:1 B3:1 |
+      C4:1 D4:1 E4:.5 F4:.5 D4:1~ | D4:3 r:1''',
+    'close': '''D4:2 E4:1 G4:1~ | G4:1 A4:.5 B4:.5 A4:1 G4:1 | F4:.5 G4:.5 F4:.5 E4:.5 D4:2 | F4:1 E4:1 D4:1 B3:1 |
+      C4:1 D4:1 E4:.5 F4:.5 D4:.5 E4:.5 | D4:1.5 C4:.5 B3:2''',
+    'middle': '''B3:3.5 C4:.5 | A3:2 B3:.5 C4:.5 B3:.5 C4:.5 | B3:1 C4:.5 A3:.5 G3:2 | A3:1.5 B3:.5 G3:1 B3:1~ | B3:3 r:1 |
+      B3:2 C4:1 D4:1 | B3:3 r:1 | B3:2 B3:1.5 C4:.5 | A3:2 B3:.5 C4:.5 D4:.5 E4:.5 | D4:.5 C4:.5 B3:.5 A3:.5 G3:2''',
+    'refrain': 'G4:1 A4:1 B4:1 G4:1 | A4:1 G4:1 E4:1 D4:1 | G4:1 F4:.5 E4:.5 D4:2',
+}
+SHIRAT_C = {
+    'open': 'G:4 | G:4 | Dm:4 | Dm:3 G:1 | C:2 Dm:2 | Dm:4',
+    'close': 'G:4 | G:4 | Dm:4 | Dm:3 G:1 | C:4 | G:4',
+    'middle': 'G:4 | Am:2 G:2 | G:4 | Am:2 G:2 | G:4 | G:4 | Em:4 | G:4 | Am:2 C:2 | G:4',
+    'refrain': 'G:4 | Am:2 G:2 | G:1 F:1 Dm:2',
+}
 
 # --------------------------------------------------------------- notation --
 STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
@@ -322,7 +342,66 @@ def maoz_tzur():
                 source='Traditional; from The Jewish Encyclopedia VIII, 1904')
 
 
-PIECES = {'tribulationes': tribulationes, 'maoz-tzur': maoz_tzur}
+def shirat_hayam():
+    # An oud tells it alone, then the crossing: violin and ney over the drums,
+    # the middle strain low and then high, and the refrain twice each time.
+    oud, qanun = Part(24, -0.3, 2, 0.25), Part(15, 0.45, 2, 0.3, lowcut=150)
+    violin, ney = Part(40, -0.15, 1, 0.36, breathe=True, lowcut=170), Part(73, 0.3, -2, 0.4, breathe=True, lowcut=200)
+    cello, reed = Part(42, 0.2, -2, 0.34, breathe=True), Part(68, 0.4, -4, 0.35, breathe=True, lowcut=170)
+    pad, bass = Part(48, 0.0, -10, 0.45, breathe=True, lowcut=140), Part(32, 0.05, -2, 0.12, lowcut=35)
+    hand = Part(0, 0.1, 2, 0.25, bank=128, lowcut=50)
+    size = {k: read(t, 4)[1] for k, t in SHIRAT.items()}
+
+    def drums(at, beats, vel, bells=False):
+        for bar in range(int(beats // 4)):       # maqsum: dum tek . tek dum . tek .
+            b = at + bar * 4
+            for off, key, dv in [(0, 64, 10), (0.5, 62, -6), (1.5, 62, -4), (2, 64, 4), (3, 63, -4), (3.5, 62, -20)]:
+                hand.add(b + off, 0.4, key, vel + dv)
+            if bells:
+                for off in (1, 3):
+                    hand.add(b + off, 0.3, 54, vel - 22)
+
+    def strain(key, at, players, vel, band=True, strings=False):
+        for part, shift, dv in players:
+            part.line(SHIRAT[key], 4, at, vel + dv, shift=shift)
+        if band:
+            harmony(SHIRAT_C[key], 4, at, bass=bass, strum=qanun, pad=pad if strings else None, vel=vel - 10)
+        return at + size[key]
+
+    # the oud alone, over an open fifth
+    for b in range(0, 52, 8):
+        cello.add(b, 8, 38, 56)
+        cello.add(b, 8, 45, 50)
+    at = strain('open', 4, [(oud, 0, 0), (oud, -12, -14)], 86, band=False)
+    at = strain('close', at, [(oud, 0, 0), (oud, -12, -14)], 88, band=False)
+    # the middle strain, low, then the refrain
+    start = at
+    at = strain('middle', at, [(cello, 0, 0), (oud, 0, -4)], 84)
+    for n in range(2):
+        at = strain('refrain', at, [(violin, 0, 0), (oud, 0, -6)] + ([(ney, 12, -8)] if n else []), 84, strings=True)
+    drums(start + 16, at - start - 16, 70)
+    # the verse again, everyone; the middle strain an octave up; the refrain
+    start = at
+    at = strain('open', at, [(violin, 0, 0), (ney, 12, -6), (oud, 0, -4)], 88, strings=True)
+    at = strain('close', at, [(violin, 0, 0), (ney, 12, -6), (oud, 0, -4), (reed, 0, -6)], 90, strings=True)
+    at = strain('middle', at, [(violin, 12, 0), (reed, 12, -6), (cello, 0, -4), (oud, 0, -4)], 90, strings=True)
+    for n in range(2):
+        at = strain('refrain', at, [(violin, 0, 0), (ney, 12, -2), (reed, 0, -4), (cello, -12, -4), (oud, 0, 0)], 94, strings=True)
+    drums(start, at - start, 80, bells=True)
+    for part, keys in [(oud, [38, 50, 57, 62]), (qanun, [62, 69, 74, 81])]:
+        for i, k in enumerate(keys):
+            part.add(at + i * 0.15, 4, k, 82)
+    for part, keys in [(pad, [57, 62, 69]), (violin, [62]), (cello, [38]), (bass, [38])]:
+        for k in keys:
+            part.add(at, 4, k, 78)
+    hand.add(at, 1, 64, 92)
+    parts = dict(oud=oud, qanun=qanun, violin=violin, ney=ney, cello=cello, reed=reed, pad=pad, bass=bass, hand=hand)
+    return dict(id='shirat-hayam', title='Shirat ha-Yam', seed=1501, parts=parts, beats=at + 4, room=1.9, tail=3.0,
+                tempo=[(0, 118), (46, 118), (52, 132), (116, 137), (at - 6, 137), (at, 104), (999, 104)],
+                source='Traditional Moroccan Jewish melody')
+
+
+PIECES = {'tribulationes': tribulationes, 'maoz-tzur': maoz_tzur, 'shirat-hayam': shirat_hayam}
 
 if __name__ == '__main__':
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'audio')
@@ -330,5 +409,6 @@ if __name__ == '__main__':
     lengths = {v: read(t, 8)[1] for v, t in TRIBULATIONES.items()}
     assert len(set(lengths.values())) == 1, lengths
     assert read(MAOZ, 4)[1] == read(MAOZ_C, 4)[1] == 64
+    assert all(read(t, 4)[1] == read(SHIRAT_C[k], 4)[1] for k, t in SHIRAT.items())
     for pid in sys.argv[2:] or PIECES:
         perform(PIECES[pid](), out)
