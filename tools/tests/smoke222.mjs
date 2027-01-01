@@ -16,6 +16,9 @@
 //      and losing the TITLE for Adiabene (occupied is not annexed).
 //   6. A rising that holds nothing is struck off the map by a card; it does not
 //      stand at war for twenty years with no army and no ground.
+//   8. The chapter runs to 166 (SPEC §322): every road is called on again a
+//      generation later, the war of 161 opens whatever truce is in the way, and
+//      a court that stays out of it or rides in it really does.
 //   7. The House raised in 119 is a Temple that stands, for every reader.
 const R = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 const { DEFINES } = await import(R + '/js/data/defines.js');
@@ -146,7 +149,7 @@ console.log('== Rome is fighting the wrong war ==');
 console.log('== every fork writes one marker, whichever way it is answered ==');
 {
   const era115 = CHAPTER_PATHS['115ce'] || Object.values(CHAPTER_PATHS).find((c) => c && c.id === '115ce');
-  ok(era115 && era115.forks.length === 7, 'seven forks');
+  ok(era115 && era115.forks.length === 8, 'eight forks');
   for (const f of era115.forks) {
     const markers = f.roads.map((r) => r.marker);
     for (const entry of new Set(f.roads.map((r) => r.entry))) {
@@ -399,6 +402,76 @@ console.log('== the victory contract ==');
   ok(g.result === 'loss' && /Assyria/.test(verdict(g)), '  and an annexed one is the Province of Assyria');
   g = end('ADI', { y: 124, m: 2 });
   ok(g.result === 'win', 'a house still standing in 124 has won (' + g.resultScore + ')');
+}
+
+console.log('== the second half: 139 to 166 (SPEC §322) ==');
+{
+  const late = era.events.filter((e) => /^ev115z_/.test(e.id));
+  const dated = era.events.filter((e) => e && e.date && /^ev115/.test(e.id)).map((e) => e.date.y);
+  ok(BOOKMARK_115.generationHorizon === 166 && Math.max(...dated) === 166, 'the chapter and its last card end together, in 166');
+  ok(late.length >= 35 && late.every((e) => e.date && e.date.y >= 139 && e.historical), late.length + ' cards after Hadrian, dated and sourced');
+  const years = new Set(late.map((e) => e.date.y));
+  let gap = 0;
+  for (let y = 138, run = 0; y <= 166; y++) { run = years.has(y) ? 0 : run + 1; gap = Math.max(gap, run); }
+  ok(gap <= 2, 'never more than two silent years together (' + gap + ')');
+
+  // Each road of the older forks has somebody come back to it.
+  const again = { roadToZion: 'the_synagogue_of_the_cyrenians', riverKept: 'onias_talks_to_the_donkey',
+    greenMountainKept: 'a_stalk_of_silphium', hadrianTermsSigned: 'the_knee_retires', hadrianTermsRefused: 'one_citizen',
+    houseRaised: 'half_a_shekel', houseStonesKept: 'the_man_who_counts_the_stones' };
+  for (const [f, id] of Object.entries(again)) {
+    const w = boot('LUK');
+    own(w, 'LUK', ['Jerusalem']);
+    const c = card('ev115z_' + id);
+    const before = !!c.when(w.ctx);
+    w.game.flags[f] = true;
+    ok(!before && !!c.when(w.ctx), '  ' + f + ' is called on again in ' + c.date.y);
+  }
+
+  // The crown of Israel costs a marriage and a son, and both now fit.
+  const house = card('ev_hd_the_house_that_is_not_davids');
+  ok(!!house && BOOKMARK_115.generationHorizon - BOOKMARK_115.startDate.y >= 20 + 22 + 5,
+    'the son of David can be born, grow up and be crowned inside the chapter');
+
+  const at161 = (tag, spoil) => {
+    const w = boot(tag);
+    peace(w);
+    w.game.truces = {};
+    if (spoil) spoil(w);
+    play(w, 'ev115z_elegeia', 0);
+    return w;
+  };
+  let w = at161('LUK', (x) => { x.game.truces = { 'PAR|ROM': { y: 163, m: 1 } }; });
+  ok(!!war(w.game, 'ROM', 'PAR') && war(w.game, 'ROM', 'PAR').noNegotiation === true, 'the war of 161 opens, truce or no truce, with no table');
+  ok(play(w, 'ev115z_two_letters_in_one_week', 0) && !war(w.game, 'LUK', 'ROM') && !war(w.game, 'LUK', 'PAR')
+    && w.game.flags.gatesShutIn161 === true, '  and the gates can be shut on it');
+
+  w = at161('ADI', (x) => { x.game.tags.ADI.overlord = 'PAR'; x.game.tags.ADI.opinion = { PAR: 150 }; });
+  if (!war(w.game, 'ADI', 'ROM')) w.ctx.helpers.joinWar(w.ctx, war(w.game, 'PAR', 'ROM'), 'ADI', 'att');
+  ok(!!war(w.game, 'ADI', 'ROM'), 'a client is marched into it');
+  play(w, 'ev115z_two_letters_in_one_week', 0);
+  ok(!war(w.game, 'ADI', 'ROM') && !!war(w.game, 'PAR', 'ROM'), '  and goes home, and the empires go on without it');
+
+  w = at161('LUK', (x) => own(x, 'LUK', ['Paraetonium']));
+  ok(play(w, 'ev115z_two_letters_in_one_week', 1) && war(w.game, 'LUK', 'ROM') === war(w.game, 'PAR', 'ROM'),
+    'or we ride, in the same war, at Parthia\'s side');
+  play(w, 'ev115z_the_chest_in_the_temple', 0);
+  ok(w.ctx.prov('Seleucia-Ctesiphon').controller === 'ROM' && w.ctx.prov('Seleucia-Ctesiphon').owner === 'PAR', '  Ctesiphon is taken');
+  w.ctx.helpers.changeController(w.ctx, 'Pelusium', 'LUK');
+  play(w, 'ev115z_the_two_rivers_again', 0);
+  ok(!war(w.game, 'PAR', 'ROM') && w.ctx.prov('Seleucia-Ctesiphon').controller === 'PAR' && w.ctx.prov('Dura-Europos').owner === 'ROM',
+    '  and given back, less Dura');
+  ok(!!war(w.game, 'LUK', 'ROM'), '  and our war is still ours to end');
+  play(w, 'ev115z_going_home_from_it', 0);
+  ok(!war(w.game, 'LUK', 'ROM') && w.ctx.prov('Pelusium').owner === 'LUK', '  which we do, on the ground we stand on');
+
+  w = at161('LUK', (x) => { x.game.tags.LUK.overlord = 'ROM'; });
+  ok(!card('ev115z_two_letters_in_one_week').options[1].when(w.ctx), 'a client of Rome is not offered the ride');
+
+  w = boot('LUK');
+  const men = w.game.tags.ROM.manpower;
+  play(w, 'ev115z_what_was_in_the_chest', 0);
+  ok(w.game.flags.theChestOpened === true && w.game.tags.ROM.manpower < men, 'the plague is the last card, and spares nobody');
 }
 
 console.log('== every card, every option, in both chairs ==');

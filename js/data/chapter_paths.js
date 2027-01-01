@@ -1172,7 +1172,7 @@ export const CHAPTER_PATHS = Object.freeze([
   Object.freeze({
     id: '115ce',
     title: 'The Kitos War',
-    lastYear: 138,
+    lastYear: 166,
     forks: [
       Object.freeze({
         id: 'what_he_is_called',
@@ -1303,6 +1303,24 @@ export const CHAPTER_PATHS = Object.freeze([
             marker: 'adiabeneBowed', entry: 'ev115a_the_bridge_on_the_tigris',
             terminal: 'ev115a_the_bowing_remembered',
             note: 'SPEC §320. What Abgar of Edessa did, up to the point where Edessa was burned.',
+          }),
+        ],
+      }),
+      Object.freeze({
+        id: 'the_two_letters',
+        question: 'In 161 Parthia and Rome go to war again, and both of them write. Whose war is it this time?',
+        roads: [
+          Object.freeze({
+            id: 'gates_shut', name: 'The Gates Shut',
+            marker: 'gatesShutIn161', entry: 'ev115z_two_letters_in_one_week',
+            terminal: 'ev115z_what_the_shut_gate_saw',
+            note: 'SPEC §322. Neutral between two empires, for four years, with both armies on the road outside.',
+          }),
+          Object.freeze({
+            id: 'rode_with_the_king', name: 'Forty-Five Years Late',
+            marker: 'rodeIn161', entry: 'ev115z_two_letters_in_one_week',
+            terminal: 'ev115z_going_home_from_it',
+            note: 'SPEC §322. A real war on the map, and a peace the player has to make alone.',
           }),
         ],
       }),

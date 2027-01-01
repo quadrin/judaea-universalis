@@ -69,7 +69,7 @@ const CHAPTER_FILES = {
   '66ce': ['events_66ce', 'events_66ce_world', 'events_66ce_after', 'events_66ce_nation',
     'events_66ce_settlement', 'events_66ce_years', 'events_66ce_neighbours'],
   '115ce': ['events_115ce', 'events_115ce_world', 'events_115ce_adiabene', 'events_115ce_years',
-    'events_115ce_neighbours'],
+    'events_115ce_neighbours', 'events_115ce_after'],
   '132ce': ['events_132ce', 'events_132ce_faith', 'events_132ce_world', 'events_132ce_west',
     'events_132ce_galilee', 'events_132ce_redemption', 'events_132ce_endure', 'events_132ce_house',
     'events_132ce_kosiba', 'events_132ce_years', 'events_132ce_neighbours'],

@@ -395,9 +395,10 @@ static site, the zero dependencies, or the missing build step changes.
   once it holds Jerusalem and the hill country. A Judaea that rises when it is asked
   is its ally from the first day. Rome fights two wars at once with a fourteen-month counter on its
   books; when the counter ends, Marcius Turbo lands. **Adiabene** plays the same
-  years from the other bank of the Tigris. Seven charted forks, two mission
-  trees, and eighty cards from the letters, papyri and rubble that are
-  most of what survives.
+  years from the other bank of the Tigris. The chapter runs fifty years (SPEC §322),
+  to the second sack of Ctesiphon and the plague that came home from it in 166.
+  Eight charted forks, two mission trees, and a hundred and seventeen cards from
+  the letters, papyri and rubble that are most of what survives.
 - **Three chapters before every other chapter (SPEC §268).** The game used to
   begin in 167 BCE and call itself a game about the Jewish state; the state it
   is about is nine hundred years older than that. **931 BCE** is the only

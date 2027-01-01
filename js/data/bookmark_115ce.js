@@ -122,8 +122,9 @@ export const BOOKMARK_115 = {
   id: '115ce',
   name: 'The Kitos War',
   startDate: { y: 115, m: 10, d: 1 },
-  // SPEC §121: the chapter runs from the rising to the death of Hadrian.
-  generationHorizon: 138,
+  // SPEC §121, §322: from the rising to the plague of 166 — fifty years, and the
+  // same war on the Tigris at both ends of them.
+  generationHorizon: 166,
   // Trajan's army, one reign before Hadrian's: the same rungs as 132 (SPEC §99).
   techBase: 5,
   techCeiling: 9,

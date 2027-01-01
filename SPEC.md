@@ -22675,8 +22675,8 @@ The chapter between the Great Revolt and Bar Kosiba: the rising of the Jews of
 Cyrenaica, Egypt, Cyprus and Mesopotamia while Trajan was at war with Parthia.
 Content lives in `bookmark_115ce.js` and five event files (`events_115ce.js`,
 `_world`, `_adiabene`, `_years`, `_neighbours`); `compendium.js` pairs them.
-It runs from the first of October 115 to 138, and undated cards retire after
-that.
+It runs from the first of October 115 to 166 (§322), and undated cards retire
+after that.
 
 An older 115 chapter was retired in §50 because it was a diaspora revolt inside
 a "Judaea vs Rome" frame. This one shares its id and nothing else: the player
@@ -22809,3 +22809,47 @@ recording that plays.
 
 - **Regression contract**: `smoke200.mjs` (each file exists, is as long as the
   catalogue says, and is in the service worker's shell and the offline build).
+
+## §322 — The Kitos chapter to 166
+
+The chapter stopped at the death of Hadrian in 138, the shortest span of the
+thirteen. Two things followed. A state that had won had nothing to do with its
+peace. And the road to the Kingdom of Israel (§138, §148) needs a marriage, a
+son of twenty-two and some years to wear the crown, so the son arrived in 141
+at the earliest, after the last card.
+
+`events_115ce_after.js` (`EVENTS_115_AFTER`, prefix `ev115z_`) carries it to
+October 166: thirty-seven dated cards, with never more than two silent years
+together. It is last in the chain, before the shared pools, so every older card
+is still offered in the same order. `generationHorizon` and the chapter's
+`lastYear` are 166. The Davidic gate is now the full twenty years: the question
+can be asked from 135 and the son seated in 157.
+
+**Why 166.** The chapter opens with a Roman army on the Tigris. In 165 another
+one burns Ctesiphon, and brings home the plague. The jubilee of the rising falls
+in October 165.
+
+**Every road is called on again**, a generation later: the three places the Host
+could stop (144), the two answers to Hadrian (150), the House or its stones
+(155). Adiabene has five cards of its own.
+
+**The war of 161 is real.** `ev115z_elegeia` declares it with `noNegotiation`,
+after clearing any Rome-Parthia truce, unless one of the two is a client. It
+ends on a white peace in April 166, except that Dura-Europos goes to Rome. To
+keep the board quiet until then, Antoninus brings Rome
+`the_man_who_never_left_italy` (`noOpportunisticWars`) for twenty-two years.
+
+**One new fork, for both chairs**, `the_two_letters` (December 161):
+
+| Road | Marker | What it does | Ends with |
+|---|---|---|---|
+| The Gates Shut | `gatesShutIn161` | Stays out, or leaves the war if a lord or ally had marched us in | `ev115z_what_the_shut_gate_saw` |
+| Forty-Five Years Late | `rodeIn161` | Joins the same war on Parthia's side. Not offered to a client of Rome | `ev115z_going_home_from_it` |
+
+The peace of 166 is between the empires only. A player who rode is still at war
+with Rome, and the terminal card offers peace on the ground held.
+
+The victory conditions did not change: the verdicts of 119, 120 and 124 stand,
+and the rest is play after the verdict, as in 66 and 132.
+
+- **Regression contract**: `smoke222.mjs`.

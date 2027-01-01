@@ -69,6 +69,7 @@ import { EVENTS_115_WORLD } from './events_115ce_world.js';
 import { EVENTS_115_ADIABENE } from './events_115ce_adiabene.js';
 import { EVENTS_115_YEARS } from './events_115ce_years.js';
 import { EVENTS_115_NEIGHBOURS } from './events_115ce_neighbours.js';
+import { EVENTS_115_AFTER } from './events_115ce_after.js';
 import { BOOKMARK_132 } from './bookmark_132ce.js';
 import { EVENTS_132 } from './events_132ce.js';
 import { EVENTS_132_FAITH } from './events_132ce_faith.js';
@@ -261,7 +262,7 @@ export const ERAS = [
   // 115's chain (SPEC §320): the Host's own cards, the Parthian war it is
   // happening behind, Adiabene's end of the same war, then the years and the
   // neighbours, in the order every chapter keeps.
-  { bookmark: withPolitical(BOOKMARK_115), events: EVENTS_115.concat(EVENTS_115_WORLD, EVENTS_115_ADIABENE, EVENTS_115_YEARS, EVENTS_115_NEIGHBOURS, ANTIQUE) },
+  { bookmark: withPolitical(BOOKMARK_115), events: EVENTS_115.concat(EVENTS_115_WORLD, EVENTS_115_ADIABENE, EVENTS_115_YEARS, EVENTS_115_NEIGHBOURS, EVENTS_115_AFTER, ANTIQUE) },
   // 132's chain is three packages (SPEC §104): the revolt itself, the
   // Christian thread that runs beside it, and the world spine to 425. They
   // are concatenated HERE rather than inside events_132ce.js so that every

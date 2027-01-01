@@ -189,6 +189,8 @@ export const FLAG_AXES = {
   hadrianTermsRefused: [{ axis: 'conquest', d: 2, text: 'Hadrian\'s letter went back unsigned.' }],
   houseRaised: [{ axis: 'zeal', d: 2, text: 'The House was begun again, without a permit.' }],
   houseStonesKept: [{ axis: 'zeal', d: -1, text: 'The permit was withdrawn, and the stones were kept.' }],
+  rodeIn161: [{ axis: 'conquest', d: 2, text: 'We rode against Rome with the King of Kings.' }],
+  gatesShutIn161: [{ axis: 'conquest', d: -2, text: 'Two empires went to war past our gates, and we kept them shut.' }],
 
   // ── 132 CE: Bar Kokhba, and the state that governed ──────────────────────
   messianicClaim: [
