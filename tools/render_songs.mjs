@@ -66,16 +66,9 @@ for (const id of ids) {
     const tl = eng.buildTimeline(song);
     const sr = 44100;
     const ac = new OfflineAudioContext(2, Math.ceil((tl.duration + 1) * sr), sr);
-    // the live chain, minus the game: the score's level, a gentle limiter
-    const master = ac.createGain();
-    master.gain.value = 0.22 * 0.55 * 4.5;
-    const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -10;
-    comp.ratio.value = 4;
-    master.connect(comp);
-    comp.connect(ac.destination);
-    const verb = eng.makeReverb(ac, master);
-    const play = eng.createSongVoices(ac, master, verb, eng.makeNoise(ac));
+    // Measure or export at recording level, before the game volume sliders.
+    const { input, send } = eng.createLiveMix(ac, ac.destination, song.id);
+    const play = eng.createSongVoices(ac, input, send, eng.makeNoise(ac));
     for (const ev of tl.events) play(ev, ev.t + 0.2);
     const buf = await ac.startRendering();
     // 16-bit PCM WAV
@@ -106,9 +99,8 @@ for (const id of ids) {
   const wav = join(outDir, id + '.wav');
   await writeFile(wav, Buffer.from(out.b64, 'base64'));
   let mp3 = '';
-  // The MP3 is brought to a listening level (EBU R128, -16 LUFS); the WAV
-  // keeps the game's own level, which sits well under the effects.
-  const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100',
+  // Keep the exported MP3 at the same target as the in-game recordings.
+  const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-17:TP=-1.5:LRA=11', '-ar', '44100',
     '-codec:a', 'libmp3lame', '-q:a', '2',
     '-metadata', 'title=' + out.title, '-metadata', 'artist=Judaea Universalis', '-metadata', 'album=Judaea Universalis — the score',
     join(outDir, id + '.mp3')]);

@@ -174,6 +174,7 @@ console.log('== the band plays every note ==');
   const ac = {
     currentTime: 0, sampleRate: 8000,
     createGain: () => node({ gain: param() }),
+    createStereoPanner: () => node({ pan: param() }),
     createBiquadFilter: () => node({ frequency: param(), Q: param(), type: '' }),
     createOscillator: src,
     createBufferSource: src,

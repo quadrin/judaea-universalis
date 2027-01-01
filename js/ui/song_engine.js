@@ -170,10 +170,63 @@ export function buildTimeline(song) {
   return { events, duration: beat0 * spb + 2.5, sections, beats: beat0 };
 }
 
+// The recordings are mastered to -17 LUFS. Match the live instruments before
+// the common volume control. Keep the room inside the same fade as the band.
+const TRIM_DB = {
+  well: 8.8, hills: 9.1, rivers: 11.5, hammer: 8.7, watchfires: 10.6,
+  tiberias: 8.7, wedding: 7.2, return: 9.1, negev: 8.3, road: 8.3,
+  'well-war': 7.7, 'hills-war': 7.5, 'rivers-war': 8,
+  'tiberias-war': 9.1, 'wedding-war': 7.8, 'negev-war': 9.3,
+  score: 4.5, // the open score bypasses the campaign song fader
+};
+
+// Leave ordinary samples linear and round off only loud transients.
+const peakCurve = Float32Array.from({ length: 4097 }, (_, i) => {
+  const x = i / 2048 - 1;
+  if (Math.abs(x) <= 0.5) return x;
+  return Math.sign(x) * (0.5 + 0.4 * Math.tanh((Math.abs(x) - 0.5) / 0.4));
+});
+
+export function createLiveMix(ac, dest, id) {
+  const input = ac.createBiquadFilter();
+  input.type = 'highpass';
+  input.frequency.value = 32;
+  const presence = ac.createBiquadFilter();
+  presence.type = 'highshelf';
+  presence.frequency.value = 1800;
+  presence.gain.value = 4;
+  input.connect(presence);
+  const trim = ac.createGain();
+  trim.gain.value = 10 ** ((TRIM_DB[id] ?? 8) / 20);
+  const peaks = ac.createWaveShaper();
+  peaks.curve = peakCurve;
+  presence.connect(trim);
+  trim.connect(peaks);
+  peaks.connect(dest);
+  const send = makeReverb(ac, input);
+  send.gain.value = 0.55;
+  return { input, send };
+}
+
 // ---------------------------------------------------------------- the band --
 // `out` is the song's own bus, `send` the reverb send, `noiseBuf` a second of
 // white noise. Returns play(event, when).
 export function createSongVoices(ac, out, send, noiseBuf) {
+  // Share a stereo position across the layers of each instrument.
+  const positions = { kinnor: -0.32, harp: 0.32, oudArp: -0.4, oud: -0.18,
+    flute: 0.14, reed: -0.12, horn: 0.2, strings: 0.36, choir: -0.25 };
+  const channels = new Map();
+  let channel = out;
+  function instrument(name) {
+    if (!positions[name]) return out;
+    if (!channels.has(name)) {
+      const pan = ac.createStereoPanner();
+      pan.pan.value = positions[name];
+      pan.connect(out);
+      channels.set(name, pan);
+    }
+    return channels.get(name);
+  }
   // One oscillator with an envelope. env: 'pluck' decays over dur; 'hold'
   // swells to the peak, holds while the note lasts, and releases.
   function osc(o) {
@@ -181,6 +234,7 @@ export function createSongVoices(ac, out, send, noiseBuf) {
     const g = ac.createGain();
     const attack = o.attack || 0.005;
     const peak = Math.max(0.0002, o.gain);
+    g.gain.value = 0.0001;
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(peak, t0 + attack);
     let end;
@@ -204,7 +258,7 @@ export function createSongVoices(ac, out, send, noiseBuf) {
       tail.connect(bq);
       tail = bq;
     }
-    tail.connect(out);
+    tail.connect(channel);
     if (o.send) {
       const s = ac.createGain();
       s.gain.value = o.send;
@@ -244,6 +298,7 @@ export function createSongVoices(ac, out, send, noiseBuf) {
     f.frequency.value = o.freq || 2000;
     f.Q.value = o.q !== undefined ? o.q : 1;
     const g = ac.createGain();
+    g.gain.value = 0.0001;
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(o.gain, t0 + (o.attack || 0.003));
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + (o.attack || 0.003) + o.dur);
@@ -272,7 +327,7 @@ export function createSongVoices(ac, out, send, noiseBuf) {
     oudArp(t, hz, dur, g) { voice.oud(t, hz, Math.min(dur, 0.5), g * 0.9); },
     oud(t, hz, dur, g) {
       const ring = Math.min(dur * 1.1, 0.9) + 0.2;
-      osc({ t, hz, dur: ring, gain: g * 0.55, type: 'sawtooth', lpf: 1500, send: 0.35, detune: -4 });
+      osc({ t, hz, dur: ring, gain: g * 0.55, type: 'sawtooth', lpf: 2600, send: 0.35, detune: -4 });
       osc({ t, hz, dur: ring * 0.8, gain: g * 0.6, type: 'triangle', lpf: 2400, send: 0.3, detune: 4 });
       hiss({ t, dur: 0.02, gain: g * 0.25, type: 'highpass', freq: 3000, q: 0.7 });
     },
@@ -282,19 +337,19 @@ export function createSongVoices(ac, out, send, noiseBuf) {
       hiss({ t, dur: 0.12, attack: 0.03, gain: g * 0.12, type: 'bandpass', freq: Math.min(hz * 2.2, 6000), q: 2.2 });
     },
     reed(t, hz, dur, g) {
-      osc({ t, hz, dur, gain: g * 0.42, type: 'square', env: 'hold', attack: 0.04, release: 0.14, lpf: 1600, q: 0.8, send: 0.45, vibrato: [5.2, 9] });
+      osc({ t, hz, dur, gain: g * 0.42, type: 'square', env: 'hold', attack: 0.04, release: 0.14, lpf: 2500, q: 0.8, send: 0.45, vibrato: [5.2, 9] });
       osc({ t, hz, dur, gain: g * 0.6, type: 'triangle', env: 'hold', attack: 0.04, release: 0.14, send: 0.4 });
       osc({ t, hz: hz / 2, dur, gain: g * 0.25, type: 'sine', env: 'hold', attack: 0.05, release: 0.14 });
     },
     horn(t, hz, dur, g) {
-      osc({ t, hz, dur, gain: g * 0.55, type: 'sawtooth', env: 'hold', attack: 0.06, release: 0.2, lpf: 1500, send: 0.5, detune: -5, vibrato: [4.8, 7] });
-      osc({ t, hz, dur, gain: g * 0.55, type: 'sawtooth', env: 'hold', attack: 0.07, release: 0.2, lpf: 1500, send: 0.5, detune: 5 });
+      osc({ t, hz, dur, gain: g * 0.55, type: 'sawtooth', env: 'hold', attack: 0.06, release: 0.2, lpf: 2600, send: 0.5, detune: -5, vibrato: [4.8, 7] });
+      osc({ t, hz, dur, gain: g * 0.55, type: 'sawtooth', env: 'hold', attack: 0.07, release: 0.2, lpf: 2600, send: 0.5, detune: 5 });
       osc({ t, hz: hz / 2, dur, gain: g * 0.35, type: 'sine', env: 'hold', attack: 0.06, release: 0.2, send: 0.3 });
     },
     strings(t, hz, dur, g) {
       const attack = Math.min(0.28, dur * 0.4);
       for (const d of [-8, 0, 8]) {
-        osc({ t, hz, dur, gain: g * 0.38, type: 'sawtooth', env: 'hold', attack, release: 0.4, lpf: 1700, send: 0.6, detune: d, vibrato: d === 0 ? [5, 6] : null });
+        osc({ t, hz, dur, gain: g * 0.38, type: 'sawtooth', env: 'hold', attack, release: 0.4, lpf: 2800, send: 0.6, detune: d, vibrato: d === 0 ? [5, 6] : null });
       }
     },
     choir(t, hz, dur, g) {
@@ -375,6 +430,7 @@ export function createSongVoices(ac, out, send, noiseBuf) {
   }
 
   return function play(ev, t) {
+    channel = instrument(ev.voice);
     if (ev.kind === 'note') {
       const fn = voice[ev.voice];
       if (fn) fn(t, ev.hz, ev.dur, ev.gain);

@@ -1,5 +1,5 @@
 // js/ui/sound.js — synthesized Web Audio SFX + generative music (SPEC §27, §51).
-// Zero assets: oscillators, filtered noise, envelopes, a light feedback-delay
+// Recordings plus oscillators, filtered noise, envelopes, a light feedback-delay
 // reverb — and a sweeping generative score: chord progressions on a warm
 // string pad, a recurring heroic refrain (Hava Nagila takes its turn in
 // 1948), harp arpeggios in the quiet stretches, drums that swell with the
@@ -11,7 +11,7 @@
 // between stretches of the open score.
 import { getSetting, onSettingChange, VOLUME_LIMITS } from './settings.js';
 import { ALL_SONGS, songCatalogue, songAgeOf, warVersionOf, isWarSong } from '../data/songs.js';
-import { buildTimeline, createSongVoices } from './song_engine.js';
+import { buildTimeline, createLiveMix, createSongVoices } from './song_engine.js';
 
 export function initSound(bus, getGame) {
   // ------------------------------------------------------------- state
@@ -505,10 +505,7 @@ export function initSound(bus, getGame) {
   };
   const CHORD_BEATS = 8;
   const MUSIC_LVL = 0.55;   // into master (which already sits at ~0.22)
-  // The two halves of the score, matched on the music bus's meter (SPEC §295):
-  // the open score reads about −46 dB; a song's fuller band read some 7 dB
-  // over it at full level, so it plays at 0.45 and the hand-over keeps one
-  // loudness (the songs land within about 2 dB of the score).
+  // Both recordings and live performances reach this fader at the same level.
   const SCORE_LVL = 1;
   const SONG_LVL = 0.45;
   const SCORE_IN = 1.4;     // time constant of the score's return
@@ -536,7 +533,8 @@ export function initSound(bus, getGame) {
     horaTurn: 0,            // 1948 alternates the heroic theme and the hora
     arpStep: 0,             // harp arpeggio position on the chord tones
     notes: 0,               // debug counter (tests read this)
-    send: null,             // the score's reverb send (follows the music level)
+    scoreInput: null,       // dry instruments and room return share the fade
+    send: null,
     // The songs (SPEC §289): one plays at a time, on its own bus, and the
     // open score (everything above) rests while it does.
     song: null,             // {def, events, idx, start, end, bus}
@@ -584,7 +582,11 @@ export function initSound(bus, getGame) {
             return a && a.tag === me;
           }));
         if (inBattle) mood = 'battle';
-        else if (t && (t.atWarWith || []).some((e) => g.tags[e] && g.tags[e].alive)) mood = 'war';
+        else if (t && ((t.atWarWith || []).some((e) => g.tags[e]?.alive)
+          || (g.wars || []).some(w => w.attackers.includes(me) || w.defenders.includes(me)))) {
+          // A starting coalition can exist before the player's enemy list is populated.
+          mood = 'war';
+        }
       }
     } catch (e) { warnOnce('mood', e); }
     mus.mood = mood;
@@ -616,7 +618,7 @@ export function initSound(bus, getGame) {
       g.connect(f);
       out = f;
     }
-    out.connect(mus.scoreBus);
+    out.connect(mus.scoreInput);
     if (opts.send) {
       const s = ac.createGain();
       s.gain.value = opts.send;
@@ -659,7 +661,7 @@ export function initSound(bus, getGame) {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + (opts.attack || 0.004) + (opts.dur || 0.08));
     src.connect(f);
     f.connect(g);
-    g.connect(mus.scoreBus);
+    g.connect(mus.scoreInput);
     src.start(t0);
     src.stop(t0 + (opts.attack || 0.004) + (opts.dur || 0.08) + 0.1);
   }
@@ -676,9 +678,9 @@ export function initSound(bus, getGame) {
     mus.meter = ac.createAnalyser();
     mus.meter.fftSize = 2048;
     mus.gain.connect(mus.meter);
-    mus.send = ac.createGain();
-    mus.send.gain.value = musicOn ? level('music') : 0;
-    mus.send.connect(verbIn);
+    const score = createLiveMix(ac, mus.scoreBus, 'score');
+    mus.scoreInput = score.input;
+    mus.send = score.send;
 
     // The string pad: three persistent voices (root, fifth, third) that
     // glide between chords through a slow-breathing lowpass — a section,
@@ -690,7 +692,7 @@ export function initSound(bus, getGame) {
     mus.droneFilter.frequency.value = 640;
     mus.droneFilter.Q.value = 0.6;
     mus.droneFilter.connect(mus.droneGain);
-    mus.droneGain.connect(mus.scoreBus);
+    mus.droneGain.connect(mus.scoreInput);
     for (const [hz, level] of [[73.42, 1], [110, 0.7], [92.5, 0.55]]) {
       const o = ac.createOscillator();
       o.type = 'sawtooth';
@@ -737,9 +739,11 @@ export function initSound(bus, getGame) {
     const dress = (x) => (atWar ? warVersionOf(x) : x);
     if (choice !== 'auto' && choice !== 'shuffle') {
       const one = ALL_SONGS.find((x) => x.id === choice);
-      if (one) return dress(one);
+      // Peace-only recordings have no war arrangement. Use the age's
+      // wartime pool until peace, preserving the player's saved choice.
+      if (one && (!atWar || isWarSong(dress(one)))) return dress(one);
     }
-    let pool = choice === 'shuffle' ? ALL_SONGS.slice()
+    let pool = choice === 'shuffle' ? ALL_SONGS.filter(x => !atWar || isWarSong(dress(x)))
       : ALL_SONGS.filter((x) => x.ages.includes(songAge)
         && (!x.bookmarks || x.bookmarks.includes(mus.campaign?.bookmarkId))
         && (x.recording ? x.moods.includes(mus.mood) : atWar || x.moods.includes('peace')));
@@ -796,7 +800,11 @@ export function initSound(bus, getGame) {
     const songBus = ac.createGain();
     songBus.gain.value = SONG_LVL;
     songBus.connect(mus.gain);
-    const play = createSongVoices(ac, songBus, mus.send, noiseBuf);
+    let play = null;
+    if (!def.recording) {
+      const { input, send } = createLiveMix(ac, songBus, def.id);
+      play = createSongVoices(ac, input, send, noiseBuf);
+    }
     let idx = 0;
     while (idx < tl.events.length && tl.events[idx].t < skip - 1e-6) idx++;
     for (let i = 0; i < idx; i++) {
@@ -851,13 +859,13 @@ export function initSound(bus, getGame) {
 
   // The open score leaves by fading over SCORE_FADE seconds — it keeps
   // playing under the fade, so it is heard ending, not cut.
-  function scoreLeaves(at) {
+  function scoreLeaves(at, duration = SCORE_FADE) {
     mus.scoreOn = false;
-    mus.scoreUntil = at + SCORE_FADE;
+    mus.scoreUntil = at + duration;
     try {
       const p = mus.scoreBus.gain;
       holdAt(p, at);
-      p.linearRampToValueAtTime(0, at + SCORE_FADE);
+      p.linearRampToValueAtTime(0, at + duration);
     } catch (e) { /* fine */ }
   }
   // …and comes back gently: the title screen, the open-score setting, or an
@@ -890,6 +898,13 @@ export function initSound(bus, getGame) {
     if (getSetting('song') === 'score') return; // the open score plays on
     const had = !!mus.song;
     endSong();
+    if (mus.mood !== 'peace' && mus.scoreOn) {
+      // The audio clock runs during the opening pause. Clear the title
+      // score quickly and skip its usual rest for an active war.
+      scoreLeaves(ac.currentTime, 0.18);
+      mus.nextSongAt = mus.scoreUntil;
+      return;
+    }
     songAfter(had ? 1.6 : 0.3);
   }
 
@@ -939,7 +954,14 @@ export function initSound(bus, getGame) {
     const cur = mus.song;
     if (cur) {
       // Never the other way: a war version plays out after the peace.
-      if (mus.mood !== 'peace' && !isWarSong(cur.def) && !cur.cut && !cur.noTurn) planWarTurn(cur, horizon);
+      if (mus.mood !== 'peace' && !isWarSong(cur.def) && !cur.cut && !cur.noTurn) {
+        if (cur.def.recording) {
+          endSong();
+          songAfter(1.6);
+          return;
+        }
+        planWarTurn(cur, horizon);
+      }
       const until = cur.cut ? Math.min(horizon, cur.cut.at) : horizon;
       while (cur.idx < cur.events.length && cur.start + cur.events[cur.idx].t < until) {
         const ev = cur.events[cur.idx++];
@@ -1110,8 +1132,7 @@ export function initSound(bus, getGame) {
     const v = musicOn ? level('music') : 0;
     try {
       mus.gain.gain.setTargetAtTime(MUSIC_LVL * v, ac.currentTime, tc || 0.06);
-      mus.send.gain.setTargetAtTime(v, ac.currentTime, tc || 0.06);
-    } catch (e) { mus.gain.gain.value = MUSIC_LVL * v; mus.send.gain.value = v; }
+    } catch (e) { mus.gain.gain.value = MUSIC_LVL * v; }
   }
 
   function setMusicOn(v) {

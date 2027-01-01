@@ -84,12 +84,10 @@ st = await state();
 ok(!!st.song, 'a song comes up as the campaign begins: ' + (st.song && st.song.title));
 const firstSong = xs.findIndex((x) => x.song);
 const left = xs.findIndex((x) => !x.scoreOn);
-ok(firstSong > 0 && xs[firstSong].score < 0.02, 'the open score is gone before the song begins: score '
-  + (firstSong > 0 ? xs[firstSong].score.toFixed(3) : '?'));
-ok(left >= 0 && firstSong > left && xs[firstSong].t - xs[left].t >= 3.5,
-  'it faded and rested first: the song began ' + (left >= 0 && firstSong > 0 ? (xs[firstSong].t - xs[left].t).toFixed(1) : '?') + ' s after the score began to leave');
-const mid = xs.filter((x, i) => i > left && i < firstSong && x.score > 0.15 && x.score < 0.85);
-ok(mid.length >= 1, 'the score is heard leaving, not cut: ' + mid.slice(0, 4).map((x) => x.score.toFixed(2)).join(', '));
+ok(firstSong >= 0 && xs[firstSong].score < 0.02, 'the title score is gone before the song begins');
+ok(st.mood === 'war' && st.song?.war, 'the paused Great Revolt opens with war music');
+ok(left >= 0 && firstSong >= left && xs[firstSong].t - xs[left].t < 2,
+  'a wartime start skips the normal title rest');
 ok(xs[firstSong] && xs[firstSong].from === 0 && xs[firstSong].at < 1.5, 'the song begins at its first bar: ' + JSON.stringify(xs[firstSong]));
 
 console.log('== one loudness ==');
